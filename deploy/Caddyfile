@@ -3,7 +3,7 @@
 	email contact@vectora-drones.fr
 }
 
-www.vectora-drones.fr {
+www.vectora-drones.fr, vectora-drones.com, www.vectora-drones.com {
 	redir https://vectora-drones.fr{uri} permanent
 }
 
