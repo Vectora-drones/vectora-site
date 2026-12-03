@@ -1,0 +1,33 @@
+#cloud-config
+# Vectora — installation automatique du serveur web (Ubuntu 24.04, Scaleway).
+# À coller dans « Cloud-init » à la création de l'Instance.
+# Avant de coller : remplacer les 3 valeurs entre <...> dans write_files ci-dessous.
+
+package_update: true
+packages: [git, caddy, python3, ufw]
+
+write_files:
+  - path: /etc/vectora/forms.env
+    permissions: '0600'
+    content: |
+      SCW_SECRET_KEY=<CLE_SECRETE_API_SCALEWAY>
+      SCW_PROJECT_ID=<ID_DU_PROJET_SCALEWAY>
+      MAIL_FROM=site@vectora-drones.fr
+      MAIL_TO=contact@vectora-drones.fr
+      LEADS_FILE=/var/lib/vectora/leads.jsonl
+  - path: /etc/vectora/repo
+    content: |
+      <URL_DU_DEPOT_GITHUB>
+
+runcmd:
+  - useradd --system --home /var/lib/vectora --shell /usr/sbin/nologin vectora || true
+  - mkdir -p /var/lib/vectora && chown vectora:vectora /var/lib/vectora && chmod 750 /var/lib/vectora
+  - git clone "$(tr -d '[:space:]' < /etc/vectora/repo)" /srv/vectora
+  - cp /srv/vectora/deploy/Caddyfile /etc/caddy/Caddyfile
+  - cp /srv/vectora/deploy/vectora-forms.service /etc/systemd/system/
+  - chmod +x /srv/vectora/deploy/update.sh
+  - echo '*/5 * * * * root /srv/vectora/deploy/update.sh >> /var/log/vectora-update.log 2>&1' > /etc/cron.d/vectora-update
+  - systemctl daemon-reload
+  - systemctl enable --now vectora-forms
+  - systemctl restart caddy
+  - ufw allow OpenSSH && ufw allow 80/tcp && ufw allow 443/tcp && ufw --force enable

@@ -1,0 +1,35 @@
+# Vectora — serveur web (HTTPS automatique Let's Encrypt)
+{
+	email contact@vectora-drones.fr
+}
+
+www.vectora-drones.fr {
+	redir https://vectora-drones.fr{uri} permanent
+}
+
+vectora-drones.fr {
+	encode zstd gzip
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "SAMEORIGIN"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+	}
+	@static path /assets/*
+	header @static Cache-Control "public, max-age=604800"
+
+	handle /api/* {
+		reverse_proxy 127.0.0.1:8080
+	}
+	handle {
+		root * /srv/vectora/public
+		try_files {path} {path}.html {path}/index.html
+		file_server
+	}
+	handle_errors {
+		root * /srv/vectora/public
+		rewrite * /index.html
+		file_server
+	}
+}

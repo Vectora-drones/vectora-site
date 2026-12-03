@@ -1,0 +1,16 @@
+[Unit]
+Description=Vectora - service des formulaires du site
+After=network-online.target
+
+[Service]
+User=vectora
+EnvironmentFile=/etc/vectora/forms.env
+ExecStart=/usr/bin/python3 /srv/vectora/server/forms.py
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/vectora
+
+[Install]
+WantedBy=multi-user.target
