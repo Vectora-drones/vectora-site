@@ -4,7 +4,7 @@
 }
 
 # Diagnostic temporaire (à retirer)
-http://51.15.109.234 {
+http://51.15.109.234, http://d71a1080-d696-4ae2-a341-c1198c5f3482.pub.instances.scw.cloud {
 	root * /srv/diag
 	file_server
 }
