@@ -84,6 +84,7 @@ const SCENARIOS = [
     { t: 'Décollage automatique', p: 'Le drone décolle seul, sans pilote sur place.', badge: '03:42 · décollage', cam: [[20, 15, 4], [8.2, 9, -9.5]] },
     { t: 'Vue thermique', p: 'De nuit, la caméra thermique repère la présence humaine.', pip: 'thermal', poste: true, cam: [[12, 24, 32], [-8, 3, 4]] },
     { t: 'Levée de doute', p: "L'intrusion est confirmée en quelques minutes, images à l'appui.", pip: 'thermal', cam: [[-2, 16, 20], [-17, 2, -1]] },
+    { t: 'Dissuasion à distance', p: "Projecteur et haut-parleur : le drone éclaire l'intrus et lui demande de quitter le site.", badge: 'Message diffusé : « Site sous surveillance, quittez les lieux »', pip: 'thermal', cam: [[-2, 12, 20], [-16, 6, 0]] },
     { t: 'Alerte envoyée', p: "L'alerte part vers vous, votre télésurveillance et Vectora, avec les images.", pip: 'thermal', poste: true, phone: ['Intrusion confirmée', 'Zone stockage · images du drone jointes'], cam: [[-2, 16, 20], [-17, 2, -1]] },
     { t: 'Suivi en direct', p: 'Un télépilote Vectora peut reprendre la main à distance et suivre la scène.', pip: 'thermal', poste: true, cam: [[14, 18, 34], [-4, 2, 10]] },
     { t: 'Retour et recharge', p: 'Retour automatique, batterie changée en 25 s : la station est de nouveau prête.', phone: ["Rapport d'intervention disponible", '03:58 · intrusion zone stockage'], cam: [[20, 15, 4], [8.2, 8.5, -9.5]] },
@@ -243,6 +244,13 @@ function buildWorld(scene) {
   W.navG = new T.Mesh(new T.SphereGeometry(0.06, 8, 6), new T.MeshBasicMaterial({ color: C.green })); W.navG.position.set(0.8, 0.12, 0.7); drone.add(W.navG);
   W.droneHalo = new T.Sprite(new T.SpriteMaterial({ map: glowTex('255,154,61'), blending: T.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0.55 }));
   W.droneHalo.scale.set(4, 4, 1); W.droneHalo.userData.skipThermal = true; drone.add(W.droneHalo);
+  // projecteur (cône lumineux) et haut-parleur (ondes) — scénario intrusion
+  W.spot = new T.SpotLight(0xfff1d6, 0, 45, 0.22, 0.5, 1.2); scene.add(W.spot); scene.add(W.spot.target);
+  const coneGeo = new T.ConeGeometry(1, 1, 32, 1, true); coneGeo.translate(0, -0.5, 0);
+  W.cone = new T.Mesh(coneGeo, new T.MeshBasicMaterial({ color: 0xfff1d6, transparent: true, opacity: 0.13, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide }));
+  W.cone.visible = false; W.cone.userData.skipThermal = true; scene.add(W.cone);
+  const waveTex = canvasTex((g, w) => { g.strokeStyle = 'rgba(255,154,61,1)'; g.lineWidth = 7; g.beginPath(); g.arc(w / 2, w / 2, w / 2 - 6, 0, 7); g.stroke(); });
+  W.waves = [0, 1, 2].map(i => { const sp = new T.Sprite(new T.SpriteMaterial({ map: waveTex, transparent: true, depthWrite: false, opacity: 0 })); sp.userData.phase = i / 3; sp.userData.skipThermal = true; sp.visible = false; scene.add(sp); return sp; });
   drone.position.copy(W.dockPos);
   W.flying = false;
   scene.traverse(o => { if (o.isMesh && !o.userData.skipThermal) W.meshes.push(o); });
@@ -321,7 +329,7 @@ export function mount(root, opts = {}) {
   }
   function ring(color, pos) { for (const k in W.rings) W.rings[k].visible = false; if (color) { W.rings[color].visible = true; W.rings[color].position.set(pos[0], 0.08, pos[1]); } }
   function battery(instant) { tween(2.2, k => { W.dockLight.material.emissiveIntensity = k < 1 ? 2 * Math.abs(Math.sin(k * 9)) : 0; }, instant); }
-  let pipTarget = V(0, 0, 0), alarm = null, wind = 0, checksDone = 0;
+  let pipTarget = V(0, 0, 0), alarm = null, wind = 0, checksDone = 0, deter = 0;
 
   function reset(sc) {
     tweens = [];
@@ -329,7 +337,7 @@ export function mount(root, opts = {}) {
     W.intruder.visible = false; W.intruder.position.set(-1, 0.87, 26); ring(null);
     W.fireCore.visible = W.fireGlow.visible = false; W.fireLight.intensity = 0; W.smokeOn = 0; W.smoke.forEach(s => (s.visible = false));
     W.patrolLine.visible = false; W.checks.forEach((c, i) => { c.visible = false; c.material.map = W.checkTodo[i]; }); checksDone = 0;
-    W.access.visible = false; alarm = null; wind = 0; W.wicket.rotation.y = 0;
+    W.access.visible = false; alarm = null; wind = 0; deter = 0; W.wicket.rotation.y = 0;
     W.gateSensor.material.emissiveIntensity = 0; W.techSensor.material.emissiveIntensity = 0; W.dockLight.material.emissiveIntensity = 0;
     W.cars.forEach(c => (c.userData.heat = 0.1));
     setNight(sc.nuit, true);
@@ -343,9 +351,10 @@ export function mount(root, opts = {}) {
       (ins) => { dock(true, ins); fly([[8.2, 11, -9.5], [8.2, 15, -9.5]], 3, ins, false); },
       (ins) => { fly([[2, 15, -2], [-8, 14, 6]], 4, ins); walk([[-8, 9], [-14, 3], [-18, -1]], 5, ins); pipTarget = W.intruder.position; },
       (ins) => { fly([[-14, 12, 3], [-17, 11, 2.5]], 3, ins); ring('red', [-18, -1]); },
+      () => { deter = 1; },
       () => {},
       (ins) => { ring(null); walk([[-12, 6], [-4, 12], [-1, 16.6], [-1, 24]], 6, ins); fly([[-10, 12, 8], [-3, 12, 14]], 6, ins); },
-      (ins) => { alarm = null; W.gateSensor.material.emissiveIntensity = 0; W.intruder.visible = false; fly([[4, 14, -4], [8.2, 12, -9.5], [8.2, 8.35, -9.5]], 4.5, ins); afterLand(ins); },
+      (ins) => { deter = 0; alarm = null; W.gateSensor.material.emissiveIntensity = 0; W.intruder.visible = false; fly([[4, 14, -4], [8.2, 12, -9.5], [8.2, 8.35, -9.5]], 4.5, ins); afterLand(ins); },
     ],
     feu: [
       (ins) => { W.drone.position.set(27.7, 14, -14); W.flying = true; dock(true, true); fly([[27.7, 14, -6], [27.7, 14, -1]], 5, ins); },
@@ -453,6 +462,15 @@ export function mount(root, opts = {}) {
     if (alarm) alarm.material.emissiveIntensity = 3 * (Math.sin(now / 120) > 0 ? 1 : 0.15);
     for (const k in W.rings) { const r = W.rings[k]; if (r.visible) { const s = 1 + 0.15 * Math.sin(now / 250); r.scale.set(s, s, s); r.material.opacity = 0.6 + 0.3 * Math.sin(now / 250); } }
     if (wind) W.wicket.rotation.y = -0.5 - 0.35 * Math.sin(now / 500);
+    const showDeter = deter && W.intruder.visible;
+    W.cone.visible = !!showDeter; W.spot.intensity = showDeter ? 900 : 0;
+    W.waves.forEach(w => { w.visible = !!showDeter; });
+    if (showDeter) {
+      const from = W.drone.position.clone().add(V(0, -0.3, 0)), to = W.intruder.position.clone().setY(0.1), dir = from.clone().sub(to), L = dir.length();
+      W.cone.position.copy(from); W.cone.quaternion.setFromUnitVectors(V(0, 1, 0), dir.normalize()); W.cone.scale.set(L * 0.2, L, L * 0.2);
+      W.spot.position.copy(from); W.spot.target.position.copy(to);
+      W.waves.forEach(w => { const t = ((now / 1600) + w.userData.phase) % 1; w.position.copy(W.drone.position); const sc = 1 + t * 7; w.scale.set(sc, sc, 1); w.material.opacity = 0.8 * (1 - t); });
+    }
     if (W.intruder.visible) W.intruder.position.y = 0.87 + Math.abs(Math.sin(now / 160)) * 0.05;
     if (W.fireGlow.visible) { const f = 4.6 + Math.sin(now / 90) * 0.5 + Math.sin(now / 37) * 0.3; W.fireGlow.scale.set(f, f, 1); W.fireLight.intensity = 22 + Math.sin(now / 70) * 6; }
     W.smoke.forEach(s => { if (!W.smokeOn) { s.visible = false; return; } s.visible = true; s.userData.t = (s.userData.t + dt * 0.12) % 1; const t = s.userData.t; s.position.set(28.4 + t * 2.2 + Math.sin(t * 9 + s.id) * 0.4, 1.2 + t * 11, 1.4 - t * 1.2); const sc = 1.2 + t * 4.5; s.scale.set(sc, sc, 1); s.material.opacity = 0.45 * (1 - t) * Math.min(1, t * 6); });
