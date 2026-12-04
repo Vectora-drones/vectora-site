@@ -1,5 +1,4 @@
 User-agent: *
 Allow: /
-Disallow: /merci
-Disallow: /espace-client
+
 Sitemap: https://vectora-drones.fr/sitemap.xml
