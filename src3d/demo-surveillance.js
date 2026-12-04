@@ -50,6 +50,13 @@ const CSS = `
 .dsv-pip-foot b{background:#FF4D4D;color:#fff;border-radius:6px;padding:5px 9px;font-size:11px}
 .dsv-phone{position:absolute;right:16px;bottom:16px;width:190px;background:#0d1117;border:6px solid #1f2933;border-radius:26px;padding:22px 10px 14px;box-shadow:0 18px 40px rgba(0,0,0,.45);opacity:0;transform:translateY(16px);transition:opacity .4s,transform .4s;pointer-events:none}
 .dsv-phone.on{opacity:1;transform:none}
+.dsv-phone.alerte{width:236px;border-color:#FF4D4D;box-shadow:0 0 0 4px rgba(255,77,77,.25),0 18px 40px rgba(0,0,0,.5);animation:dsv-vib 2.4s ease-in-out infinite}
+.dsv-phone.alerte .dsv-notif{border:2px solid #FF4D4D}
+.dsv-phone.alerte .dsv-notif small::after{content:"ALERTE";margin-left:auto;background:#FF4D4D;color:#fff;border-radius:4px;padding:2px 6px;font-size:9px;letter-spacing:.08em}
+.dsv-phone.alerte strong{font-size:15px;color:#C62828}
+.dsv-phone.alerte::after{content:"";position:absolute;inset:-14px;border:2px solid rgba(255,77,77,.6);border-radius:34px;animation:dsv-ping 1.2s ease-out infinite;pointer-events:none}
+@keyframes dsv-vib{0%,30%,100%{transform:none}2%,6%,10%,14%{transform:translateX(-3px) rotate(-1.5deg)}4%,8%,12%,16%{transform:translateX(3px) rotate(1.5deg)}}
+@keyframes dsv-ping{0%{opacity:.9;transform:scale(.96)}100%{opacity:0;transform:scale(1.12)}}
 .dsv-phone::before{content:"";position:absolute;top:8px;left:50%;width:48px;height:5px;margin-left:-24px;border-radius:3px;background:#1f2933}
 .dsv-notif{background:#fff;color:#0B1F2A;border-radius:12px;padding:9px 10px 10px}
 .dsv-notif small{display:flex;align-items:center;gap:6px;font-size:10px;font-weight:700;color:#5C6B78;margin-bottom:4px}
@@ -63,6 +70,7 @@ const CSS = `
 @media (max-width:760px){
  .dsv-stage{height:440px}
  .dsv-step{position:static;width:auto;border-radius:0;border:0;border-top:1px solid rgba(255,255,255,.08)}
+ .dsv-phone.alerte{width:150px}
  .dsv-phone{width:132px;padding:16px 7px 9px;border-width:4px;border-radius:18px;right:10px;bottom:10px}
  .dsv-notif strong{font-size:11px}.dsv-notif span{display:none}
  .dsv-badge{display:none}
@@ -82,14 +90,14 @@ const CSS = `
 
 // ---------------------------------------------------------------- scénarios (textes validés le 04/12/2026)
 const SCENARIOS = [
-  { id: 'intrusion', nom: 'Intrusion de nuit', nuit: true, steps: [
+  { id: 'intrusion', nom: 'Intrusion', nuit: true, steps: [
     { t: 'Le site dort', p: 'Nuit, week-end : personne sur place. La station Vectora veille.', badge: '03:41 · site fermé', cam: [[40, 30, 46], [0, 2, 0]] },
     { t: 'Alarme au portail', p: 'Votre alarme existante se déclenche et prévient la station.', badge: '03:42 · alarme portail', cam: [[10, 11, 36], [-1, 1, 14]] },
     { t: 'Décollage automatique', p: 'Le drone décolle seul, sans pilote sur place.', badge: '03:42 · décollage', cam: [[20, 15, 4], [8.2, 9, -9.5]] },
     { t: 'Vue thermique', p: 'De nuit, la caméra thermique repère la présence humaine.', pip: 'thermal', poste: true, cam: [[12, 24, 32], [-8, 3, 4]] },
     { t: 'Levée de doute', p: "L'intrusion est confirmée en quelques minutes, images à l'appui.", pip: 'thermal', cam: [[-2, 16, 20], [-17, 2, -1]] },
     { t: 'Dissuasion à distance', p: "Projecteur et haut-parleur : le drone éclaire l'intrus et lui demande de quitter le site.", badge: 'Message diffusé : « Site sous surveillance, quittez les lieux »', pip: 'thermal', cam: [[-2, 12, 20], [-16, 6, 0]] },
-    { t: 'Alerte envoyée', p: "L'alerte part vers vous, votre télésurveillance et Vectora, avec les images.", pip: 'thermal', poste: true, phone: ['Intrusion confirmée', 'Zone stockage · images du drone jointes'], cam: [[-2, 16, 20], [-17, 2, -1]] },
+    { t: 'Alerte envoyée', alerte: true, p: "L'alerte part vers vous, votre télésurveillance et Vectora, avec les images.", pip: 'thermal', poste: true, phone: ['Intrusion confirmée', 'Zone stockage · images du drone jointes'], cam: [[-2, 16, 20], [-17, 2, -1]] },
     { t: 'Suivi en direct', p: 'Un télépilote Vectora peut reprendre la main à distance et suivre la scène.', pip: 'thermal', poste: true, cam: [[14, 18, 34], [-4, 2, 10]] },
     { t: 'Retour et recharge', p: 'Retour automatique, batterie changée en 25 s : la station est de nouveau prête.', phone: ["Rapport d'intervention disponible", '03:58 · intrusion zone stockage'], cam: [[20, 15, 4], [8.2, 8.5, -9.5]] },
   ] },
@@ -98,17 +106,16 @@ const SCENARIOS = [
     { t: 'Point chaud détecté', p: "La caméra thermique repère une chaleur anormale, invisible à l'œil nu.", pip: 'thermal', cam: [[44, 18, 18], [27, 1, 3]] },
     { t: 'Vérification', p: 'Le drone va voir de plus près : fumée, flamme, ou fausse alerte ?', pip: 'normal', poste: true, cam: [[40, 12, 14], [27, 2, 3]] },
     { t: 'Départ de feu confirmé', p: 'Le départ de feu est confirmé en quelques minutes.', pip: 'thermal', cam: [[40, 12, 14], [27, 2, 3]] },
-    { t: 'Alerte immédiate', p: 'Vous, votre télésurveillance et Vectora recevez l’alerte et la position exacte.', pip: 'thermal', poste: true, phone: ['Départ de feu', 'Zone solaire, rangée 6 · position jointe'], cam: [[42, 16, 22], [26, 2, 4]] },
-    { t: 'Guidage des secours', p: "Le drone montre l'accès le plus rapide et l'évolution du feu.", pip: 'normal', poste: true, cam: [[30, 40, 44], [12, 0, 8]] },
+    { t: 'Alerte immédiate', alerte: true, p: 'Vous, votre télésurveillance et Vectora recevez l’alerte et la position exacte.', pip: 'thermal', poste: true, phone: ['Départ de feu', 'Zone solaire, rangée 6 · position jointe'], cam: [[42, 16, 22], [26, 2, 4]] },
     { t: 'Relais sans interruption', p: 'Batterie changée en 25 s : le drone repart surveiller la zone.', cam: [[24, 16, 8], [12, 6, -6]] },
   ] },
   { id: 'ronde', nom: 'Ronde programmée', nuit: true, steps: [
-    { t: 'Votre ronde, votre circuit', p: "Le circuit et ses horaires sont définis avec vous lors de l'étude de site.", badge: 'Circuit de nuit · 5 points de contrôle', cam: [[30, 48, 48], [-6, 0, 2]] },
+    { t: 'Votre ronde, votre circuit', p: "Le circuit et ses horaires sont définis avec vous lors de l'étude de site.", badge: 'Circuit de nuit · 7 points de contrôle', cam: [[34, 56, 58], [0, 0, 0]] },
     { t: "Départ à l'heure prévue", p: "La ronde part toute seule, à l'heure programmée.", badge: '22:00 · départ de ronde', cam: [[20, 15, 4], [8.2, 9, -9.5]] },
-    { t: 'Points de contrôle', p: 'À chaque point, le drone filme et enregistre une image horodatée.', pip: 'thermal', cam: [[26, 44, 46], [-8, 0, 2]] },
+    { t: 'Points de contrôle', p: 'À chaque point, le drone filme et enregistre une image horodatée.', pip: 'thermal', cam: [[30, 54, 56], [0, 0, 0]] },
     { t: 'Rien à signaler', p: "L'IA analyse les images et ne remonte que les vraies anomalies.", pip: 'thermal', cam: [[-6, 14, 24], [-20, 1, 10]] },
     { t: 'Retour à la station', p: 'La station recharge le drone pour la ronde suivante.', cam: [[20, 15, 4], [8.2, 8.5, -9.5]] },
-    { t: 'Le rapport du matin', p: 'Chaque matin, le rapport de la nuit vous est envoyé.', badge: '07:00 · rapport envoyé', phone: ['Rapport de la nuit', '3 rondes · 5 points contrôlés · 0 anomalie'], cam: [[40, 30, 46], [0, 2, 0]] },
+    { t: 'Le rapport du matin', p: 'Chaque matin, le rapport de la nuit vous est envoyé.', badge: '07:00 · rapport envoyé', phone: ['Rapport de la nuit', '3 rondes · 7 points contrôlés · 0 anomalie'], cam: [[40, 30, 46], [0, 2, 0]] },
   ] },
   { id: 'technique', nom: 'Alarme technique', nuit: false, steps: [
     { t: 'Capteur déclenché', p: 'Porte de local, clôture, niveau d’eau : vos capteurs peuvent déclencher le drone.', badge: 'Dimanche 15:20 · capteur local technique', cam: [[30, 10, 6], [16.4, 1.5, -8]] },
@@ -325,12 +332,23 @@ function buildWorld(scene) {
     r.rotation.x = -Math.PI / 2; r.visible = false; r.userData.skipThermal = true; scene.add(r); W.rings[k] = r;
   }
   // ---- circuit de ronde + points de contrôle
-  W.patrolPts = [V(0, 14, -5), V(-24, 14, -9), V(-33, 14, 2), V(-21, 14, 10), V(-1, 14, 17.5)];
+  W.patrolPts = [V(0, 14, -5), V(-24, 14, -9), V(-33, 14, 2), V(-21, 14, 10), V(-1, 14, 17.5), V(27.5, 14, 11), V(27.5, 14, -12)];
   const loop = [W.dockPos.clone().setY(14), ...W.patrolPts, W.dockPos.clone().setY(14)];
   W.patrolCurve = new T.CatmullRomCurve3(loop, false, 'centripetal', 0.2);
   const lg = new T.BufferGeometry().setFromPoints(W.patrolCurve.getPoints(160));
   W.patrolLine = new T.Line(lg, new T.LineDashedMaterial({ color: C.orange, dashSize: 1.2, gapSize: 0.8 }));
   W.patrolLine.computeLineDistances(); W.patrolLine.visible = false; W.patrolLine.userData.skipThermal = true; scene.add(W.patrolLine);
+  { const gp = W.patrolCurve.getSpacedPoints(120).map(p => V(p.x, 0.07, p.z)), half = 3.6, pos = [];
+    for (let i = 0; i < gp.length - 1; i++) {
+      const d = gp[i + 1].clone().sub(gp[i]).normalize(), n = V(-d.z, 0, d.x).multiplyScalar(half);
+      const a1 = gp[i].clone().add(n), a2 = gp[i].clone().sub(n), b1 = gp[i + 1].clone().add(n), b2 = gp[i + 1].clone().sub(n);
+      pos.push(a1.x, a1.y, a1.z, a2.x, a2.y, a2.z, b1.x, b1.y, b1.z, a2.x, a2.y, a2.z, b2.x, b2.y, b2.z, b1.x, b1.y, b1.z);
+    }
+    const sg = new T.BufferGeometry(); sg.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); W.sweptCount = pos.length / 3; sg.setDrawRange(0, 0);
+    W.swept = new T.Mesh(sg, new T.MeshBasicMaterial({ color: 0xd5dde3, transparent: true, opacity: 0.22, depthWrite: false, side: T.DoubleSide }));
+    W.swept.visible = false; W.swept.userData.skipThermal = true; W.swept.renderOrder = 2; scene.add(W.swept);
+    W.foot = new T.Mesh(new T.CircleGeometry(4.2, 40), new T.MeshBasicMaterial({ color: 0xe8eef2, transparent: true, opacity: 0.28, depthWrite: false }));
+    W.foot.rotation.x = -Math.PI / 2; W.foot.visible = false; W.foot.userData.skipThermal = true; W.foot.renderOrder = 3; scene.add(W.foot); }
   W.checks = W.patrolPts.map((p, i) => { const s = new T.Sprite(new T.SpriteMaterial({ map: numTex(i + 1, '#FF9A3D'), depthTest: false })); s.position.copy(p).add(V(0, 1.6, 0)); s.scale.set(1.8, 1.8, 1); s.visible = false; s.userData.skipThermal = true; s.renderOrder = 5; scene.add(s); return s; });
   W.checkDone = W.patrolPts.map((p, i) => numTex(i + 1, '#3DDC84'));
   W.checkTodo = W.patrolPts.map((p, i) => numTex(i + 1, '#FF9A3D'));
@@ -471,6 +489,7 @@ export function mount(root, opts = {}) {
     W.intruder.visible = false; W.intruder.position.set(-1, 0, 26); ring(null);
     W.fireCore.visible = W.fireGlow.visible = false; W.fireLight.intensity = 0; W.smokeOn = 0; W.smoke.forEach(s => (s.visible = false));
     W.patrolLine.visible = false; W.checks.forEach((c, i) => { c.visible = false; c.material.map = W.checkTodo[i]; }); checksDone = 0;
+    W.swept.visible = false; W.swept.geometry.setDrawRange(0, 0); W.foot.visible = false;
     W.access.visible = false; alarm = null; wind = 0; deter = 0; W.wicket.rotation.y = 0;
     W.gateSensor.material.emissiveIntensity = 0; W.techSensor.material.emissiveIntensity = 0; W.dockLight.material.emissiveIntensity = 0;
     W.cars.forEach(c => (c.userData.heat = 0.1));
@@ -497,21 +516,20 @@ export function mount(root, opts = {}) {
       (ins) => { fly([[27, 9, 3], [26.5, 7, 4.5]], 3, ins); },
       (ins) => { W.fireGlow.visible = true; W.fireLight.intensity = 25; W.smokeOn = 1; ring('red', [28.4, 1.4]); },
       () => {},
-      (ins) => { W.access.visible = true; fly([[24, 16, 6], [20, 20, 12]], 4, ins); pipTarget = V(18, 0, 12); },
       (ins) => { W.access.visible = false; pipTarget = W.fireCore.position; fly([[14, 16, -4], [8.2, 12, -9.5], [8.2, 8.58, -9.5]], 4, ins); afterLand(ins, () => { dock(true, ins); fly([[8.2, 15, -9.5], [20, 16, -2], [26.5, 14, 4]], 5, ins); }); },
     ],
     ronde: [
       () => { W.patrolLine.visible = true; W.checks.forEach(c => (c.visible = true)); },
       (ins) => { dock(true, ins); fly([[8.2, 11, -9.5], [8.2, 14, -9.5]], 3, ins, false); },
       (ins) => {
-        const pts = W.patrolCurve.getPoints(60).slice(1, 52).map(p => [p.x, p.y, p.z]);
-        fly(pts, 9, ins); pipTarget = 'follow';
-        const marks = [0.12, 0.34, 0.5, 0.68, 0.86];
-        tween(9, k => { const e = ease(k); marks.forEach((m, i) => { if (e >= m && W.checks[i].material.map !== W.checkDone[i]) { W.checks[i].material.map = W.checkDone[i]; W.checks[i].material.needsUpdate = true; } }); }, ins);
+        const all = W.patrolCurve.getSpacedPoints(120), pts = all.slice(1).map(p => [p.x, p.y, p.z]);
+        fly(pts, 13, ins); pipTarget = 'follow'; W.swept.visible = true; W.foot.visible = !ins;
+        const marks = W.patrolPts.map(cp => { let bi = 0; all.forEach((p, i) => { if (p.distanceTo(cp) < all[bi].distanceTo(cp)) bi = i; }); return Math.min(0.97, bi / (all.length - 1)); });
+        tween(13, k => { const e = ease(k); W.swept.geometry.setDrawRange(0, Math.floor(e * W.sweptCount / 6) * 6); marks.forEach((m, i) => { if (e >= m && W.checks[i].material.map !== W.checkDone[i]) { W.checks[i].material.map = W.checkDone[i]; W.checks[i].material.needsUpdate = true; } }); if (k >= 1) W.foot.visible = false; }, ins);
       },
       (ins) => { W.cars[2].userData.heat = 0.75; fly([[-19, 12, 9]], 2.5, ins); pipTarget = W.cars[2].parent.position; ring('green', [-19, 11]); },
       (ins) => { ring(null); fly([[-6, 14, 2], [8.2, 12, -9.5], [8.2, 8.58, -9.5]], 4.5, ins); afterLand(ins); },
-      (ins) => { setNight(false, ins); syncDN(false); W.patrolLine.visible = false; W.checks.forEach(c => (c.visible = false)); },
+      (ins) => { setNight(false, ins); syncDN(false); W.patrolLine.visible = false; W.swept.visible = false; W.checks.forEach(c => (c.visible = false)); },
     ],
     technique: [
       () => { alarm = W.techSensor; },
@@ -547,7 +565,7 @@ export function mount(root, opts = {}) {
     const badge = $('.dsv-badge'), mismatch = forced !== null && forced !== sc.nuit && /\d\d:\d\d/.test(st.badge || ''); badge.textContent = st.badge || ''; badge.style.display = st.badge && !mismatch ? '' : 'none';
     pipEl.classList.toggle('on', !!st.pip); pipEl.classList.toggle('poste', !!st.poste);
     $('.dsv-pip-name').textContent = st.pip === 'thermal' ? 'Caméra du drone · thermique' : 'Caméra du drone';
-    phoneEl.classList.toggle('on', !!st.phone);
+    phoneEl.classList.toggle('on', !!st.phone); phoneEl.classList.toggle('alerte', !!st.alerte);
     if (st.phone) { phoneEl.querySelector('strong').textContent = st.phone[0]; phoneEl.querySelector('span').textContent = st.phone[1]; }
   }
   function go(i, s) {
@@ -613,6 +631,7 @@ export function mount(root, opts = {}) {
       W.legs[0].rotation.x = a; W.legs[1].rotation.x = -a; W.arms[0].rotation.x = -a * 0.8; W.arms[1].rotation.x = a * 0.8;
       W.lastHuman = pos.clone();
     }
+    if (W.foot.visible) W.foot.position.set(W.drone.position.x, 0.09, W.drone.position.z);
     W.flames.visible = W.fireGlow.visible;
     W.hotspot.visible = W.fireCore.visible && !W.fireGlow.visible;
     if (W.hotspot.visible) { const h = 2.6 + 0.6 * Math.sin(now / 180) + 0.25 * Math.sin(now / 47); W.hotspot.scale.set(h, h, 1); W.hotspot.material.opacity = 0.85 + 0.15 * Math.sin(now / 130); W.fireLight.intensity = 7 + 2 * Math.sin(now / 150); }
