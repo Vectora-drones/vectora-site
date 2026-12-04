@@ -9,6 +9,7 @@ import html
 import re
 
 SITE = 'https://vectora-drones.fr'
+RDV = 'https://calendar.app.google/EZvz2pCkBwyLktoD7'  # prise de rendez-vous (Google Agenda)
 NAVY, ORANGE, GRIS, FOND = '#0B1F2A', '#FF9A3D', '#5C6B78', '#F3F5F7'
 FONT = "Montserrat, 'Segoe UI', Helvetica, Arial, sans-serif"
 
@@ -159,12 +160,14 @@ def visiteur_simulateur(resume, resultats, ordre, scen_lignes):
              + f'<p style="margin:16px 0 6px;font-size:13px;font-weight:700">Votre chantier</p>{tableau(scen_lignes)}'
              + f'<p style="margin:20px 0 20px;font-size:12px;line-height:1.5;color:{GRIS}">Estimation indicative, en coût relatif (le drone sert de référence), fondée sur des prix moyens du marché. Chaque chantier fait l’objet d’une étude avant devis.</p>'
              + bouton('Demander une étude de mon chantier', f'{SITE}/lift#demande')
-             + '<p style="margin:24px 0 0">Vous pouvez aussi répondre directement à cet e-mail : nous revenons vers vous sous 48 h ouvrées.</p>'
+             + '<p style="margin:24px 0 10px">Vous préférez en parler de vive voix ? Choisissez un créneau dans notre agenda :</p>'
+             + bouton('Réserver un rendez-vous', RDV)
+             + '<p style="margin:20px 0 0">Vous pouvez aussi répondre directement à cet e-mail : nous revenons vers vous sous 48 h ouvrées.</p>'
              + '<p style="margin:16px 0 0">Bien cordialement,</p>')
     texte = ('Bonjour,\n\nMerci d’avoir utilisé le simulateur Vectora Lift.\n\n' + resume + '\n\n'
              + '\n'.join(f"- {resultats[k]['nom']} : " + (('référence' if k == 'dakota' else f"× {resultats[k]['indice'] / 100:.1f}".replace('.', ',')) + f" — {resultats[k]['duree']}" if resultats[k].get('possible') else 'non adapté') for k in ordre)
              + '\n\nEstimation indicative, en coût relatif, fondée sur des prix moyens du marché. Chaque chantier fait l’objet d’une étude avant devis.\n'
-             + f'Demander une étude : {SITE}/lift#demande\n\nBien cordialement,' + signature_texte())
+             + f'Demander une étude : {SITE}/lift#demande\nRéserver un rendez-vous : {RDV}\n\nBien cordialement,' + signature_texte())
     return 'Votre comparaison de levage — Vectora Lift', page('Votre comparaison de levage', corps, apercu=resume), texte
 
 
@@ -184,11 +187,13 @@ def visiteur_accuse(form, fields):
              + f'<p style="margin:0 0 16px">Merci pour {e(objet_demande)}. Un membre de l’équipe Vectora l’étudie et vous répond <strong>sous 48 h ouvrées</strong>.</p>'
              + (f'<p style="margin:16px 0 6px;font-size:13px;font-weight:700">Récapitulatif</p>{tableau(lignes)}' if lignes else '')
              + ('<p style="margin:12px 0 0;font-size:13px;color:' + GRIS + '">Votre message nous est bien parvenu.</p>' if a_message else '')
+             + '<p style="margin:20px 0 10px">Pour gagner du temps, réservez dès maintenant un créneau pour en parler :</p>'
+             + bouton('Réserver un rendez-vous', RDV)
              + '<p style="margin:20px 0 0">Une précision à ajouter ? Répondez simplement à cet e-mail.</p>'
              + '<p style="margin:16px 0 0">Bien cordialement,</p>')
     texte = (prenom_salutation(nom) + f'\n\nMerci pour {objet_demande}. Un membre de l’équipe Vectora l’étudie et vous répond sous 48 h ouvrées.\n\n'
              + '\n'.join(f'{k} : {v}' for k, v in lignes)
-             + '\n\nUne précision à ajouter ? Répondez simplement à cet e-mail.\n\nBien cordialement,' + signature_texte())
+             + f'\n\nRéserver un rendez-vous : {RDV}\n\nUne précision à ajouter ? Répondez simplement à cet e-mail.\n\nBien cordialement,' + signature_texte())
     return 'Nous avons bien reçu votre demande — Vectora', page('Nous avons bien reçu votre demande', corps, apercu='Réponse sous 48 h ouvrées.'), texte
 
 
