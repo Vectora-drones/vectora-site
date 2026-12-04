@@ -124,84 +124,175 @@ const glowTex = (rgb) => canvasTex((g, w) => { const r = g.createRadialGradient(
 const numTex = (n, color) => canvasTex((g, w) => { g.fillStyle = color; g.beginPath(); g.arc(w / 2, w / 2, w / 2 - 4, 0, 7); g.fill(); g.fillStyle = '#0B1F2A'; g.font = '700 70px Montserrat, Arial'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(String(n), w / 2, w / 2 + 4); });
 
 // ---------------------------------------------------------------- monde
+// textures procédurales (aucun fichier à télécharger)
+function noiseTex(base, spread, size = 256, rep = 1, draw) {
+  const t = canvasTex((g, w, h) => {
+    g.fillStyle = base; g.fillRect(0, 0, w, h);
+    const img = g.getImageData(0, 0, w, h);
+    for (let i = 0; i < img.data.length; i += 4) { const n = (Math.random() - 0.5) * spread; img.data[i] += n; img.data[i + 1] += n; img.data[i + 2] += n; }
+    g.putImageData(img, 0, 0);
+    if (draw) draw(g, w, h);
+  }, size, size);
+  t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(rep, rep); t.anisotropy = 4; return t;
+}
+const ribs = (base, line, n, vertical = true) => noiseTex(base, 10, 256, 1, (g, w, h) => {
+  for (let i = 0; i < n; i++) {
+    const p = (i + 0.5) * (vertical ? w : h) / n;
+    g.fillStyle = line; vertical ? g.fillRect(p, 0, 3, h) : g.fillRect(0, p, w, 3);
+    g.fillStyle = 'rgba(255,255,255,.08)'; vertical ? g.fillRect(p + 3, 0, 2, h) : g.fillRect(0, p + 3, w, 2);
+  }
+});
+
 function buildWorld(scene) {
   const W = { meshes: [] };
-  const add = (geo, color, pos, heat = 0, extra = {}) => {
-    const m = new T.Mesh(geo, new T.MeshStandardMaterial({ color, roughness: 0.8, metalness: 0.1, ...extra }));
-    m.position.copy(pos); m.userData.heat = heat; scene.add(m); return m;
+  const std = (color, o = {}) => new T.MeshStandardMaterial({ color, roughness: 0.8, metalness: 0.05, ...o });
+  const put = (parent, geo, mat, pos, heat = 0, cast = true) => {
+    const m = new T.Mesh(geo, mat); m.position.copy(pos); m.userData.heat = heat; m.castShadow = cast; m.receiveShadow = true; parent.add(m); return m;
   };
-  // sol
-  const ground = add(new T.PlaneGeometry(220, 220), 0x22382d, V(0, -0.01, 0)); ground.rotation.x = -Math.PI / 2; ground.userData.heat = 0.05;
-  const yard = add(new T.PlaneGeometry(68, 33.6), 0x3a4954, V(0, 0, 0)); yard.rotation.x = -Math.PI / 2; yard.userData.heat = 0.12;
-  const road = add(new T.PlaneGeometry(8, 60), 0x232c33, V(-1, 0.005, 46)); road.rotation.x = -Math.PI / 2; road.userData.heat = 0.1;
-  // clôture
-  const postG = new T.CylinderGeometry(0.06, 0.06, 2.2, 6), railMat = 0x6b7a86;
+  const add = (geo, color, pos, heat = 0, extra = {}) => put(scene, geo, std(color, extra), pos, heat);
+
+  // ---- sols
+  const grass = noiseTex('#3d5a35', 34, 256, 40);
+  const ground = put(scene, new T.PlaneGeometry(240, 240), std(0xffffff, { map: grass }), V(0, -0.02, 0), 0.05, false); ground.rotation.x = -Math.PI / 2;
+  const asphalt = noiseTex('#4a4f54', 26, 256, 10);
+  const yard = put(scene, new T.PlaneGeometry(68, 33.6), std(0xffffff, { map: asphalt, roughness: 0.95 }), V(0, 0, 0), 0.12, false); yard.rotation.x = -Math.PI / 2;
+  const road = put(scene, new T.PlaneGeometry(8, 70), std(0xffffff, { map: noiseTex('#3f4448', 24, 256, 8) }), V(-1, 0.005, 51.8), 0.1, false); road.rotation.x = -Math.PI / 2;
+  for (let z = 22; z < 86; z += 6) { const d = add(new T.PlaneGeometry(0.18, 2.6), 0xe8e3d0, V(-1, 0.012, z), 0.05); d.rotation.x = -Math.PI / 2; d.castShadow = false; }
+  // marquages du parking
+  for (let x = -31; x <= -11; x += 4) { const l = add(new T.PlaneGeometry(0.12, 5.2), 0xe6e1cf, V(x, 0.012, 11), 0.05); l.rotation.x = -Math.PI / 2; l.castShadow = false; }
+
+  // ---- clôture grillagée
+  const meshTex = canvasTex((g, w, h) => { g.clearRect(0, 0, w, h); g.strokeStyle = 'rgba(200,210,218,.9)'; g.lineWidth = 2; for (let i = -h; i < w; i += 16) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i + h, h); g.stroke(); g.beginPath(); g.moveTo(i + h, 0); g.lineTo(i, h); g.stroke(); } }, 128, 128);
+  meshTex.wrapS = meshTex.wrapT = T.RepeatWrapping;
+  const postG = new T.CylinderGeometry(0.05, 0.05, 2.3, 6), postM = std(0x6f7c86, { metalness: 0.6, roughness: 0.4 });
   const fence = (x1, z1, x2, z2) => {
-    const len = Math.hypot(x2 - x1, z2 - z1), n = Math.max(1, Math.round(len / 3));
-    for (let i = 0; i <= n; i++) add(postG, railMat, V(x1 + (x2 - x1) * i / n, 1.1, z1 + (z2 - z1) * i / n), 0.05);
-    for (const y of [0.6, 1.9]) { const r = add(new T.BoxGeometry(len, 0.05, 0.05), railMat, V((x1 + x2) / 2, y, (z1 + z2) / 2), 0.05); r.rotation.y = -Math.atan2(z2 - z1, x2 - x1); }
-    const mesh = add(new T.PlaneGeometry(len, 1.6), 0x8796a3, V((x1 + x2) / 2, 1.15, (z1 + z2) / 2), 0.05, { transparent: true, opacity: 0.12, side: T.DoubleSide }); mesh.rotation.y = -Math.atan2(z2 - z1, x2 - x1);
+    const len = Math.hypot(x2 - x1, z2 - z1), n = Math.max(1, Math.round(len / 2.5)), ang = -Math.atan2(z2 - z1, x2 - x1);
+    for (let i = 0; i <= n; i++) put(scene, postG, postM, V(x1 + (x2 - x1) * i / n, 1.15, z1 + (z2 - z1) * i / n), 0.05);
+    const tex = meshTex.clone(); tex.needsUpdate = true; tex.repeat.set(len / 1.2, 1.6);
+    const net = put(scene, new T.PlaneGeometry(len, 2), new T.MeshStandardMaterial({ map: tex, transparent: true, alphaTest: 0.2, side: T.DoubleSide, metalness: 0.5, roughness: 0.5 }), V((x1 + x2) / 2, 1.1, (z1 + z2) / 2), 0.05, false);
+    net.rotation.y = ang;
+    const top = put(scene, new T.BoxGeometry(len, 0.05, 0.05), postM, V((x1 + x2) / 2, 2.15, (z1 + z2) / 2), 0.05, false); top.rotation.y = ang;
   };
-  fence(-34, -16.8, 34, -16.8); fence(-34, -16.8, -34, 16.8); fence(34, -16.8, 34, 16.8); fence(-34, 16.8, -5, 16.8); fence(3, 16.8, 34, 16.8);
-  // portail + détecteur
-  for (const x of [-5, 3]) add(new T.BoxGeometry(0.3, 2.6, 0.3), 0x8a98a5, V(x, 1.3, 16.8), 0.05);
-  add(new T.BoxGeometry(7.6, 2, 0.08), 0x56636e, V(-1, 1.1, 16.8), 0.05);
-  W.gateSensor = add(new T.SphereGeometry(0.18, 12, 10), 0x441111, V(3, 2.75, 16.8), 0.2, { emissive: C.red, emissiveIntensity: 0 });
+  fence(-34, -16.8, 13.6, -16.8); fence(17.6, -16.8, 34, -16.8); fence(-34, -16.8, -34, 16.8); fence(34, -16.8, 34, 16.8); fence(-34, 16.8, -5, 16.8); fence(3, 16.8, 34, 16.8);
+  // portail coulissant + détecteur
+  for (const x of [-5, 3]) add(new T.BoxGeometry(0.3, 2.6, 0.3), 0x8a98a5, V(x, 1.3, 16.8), 0.05, { metalness: 0.5 });
+  const gate = new T.Group(); gate.position.set(-1, 0, 16.8); scene.add(gate);
+  put(gate, new T.BoxGeometry(7.8, 0.12, 0.1), postM, V(0, 2.1, 0), 0.05); put(gate, new T.BoxGeometry(7.8, 0.12, 0.1), postM, V(0, 0.25, 0), 0.05);
+  for (let i = 0; i < 27; i++) put(gate, new T.BoxGeometry(0.05, 1.85, 0.05), postM, V(-3.9 + i * 0.3, 1.18, 0), 0.05, false);
+  W.gateSensor = add(new T.SphereGeometry(0.16, 12, 10), 0x441111, V(3, 2.75, 16.8), 0.2, { emissive: C.red, emissiveIntensity: 0 });
   // portillon nord (bouge au vent, scénario 4)
-  W.wicket = new T.Group(); W.wicket.position.set(15, 0, -16.8); scene.add(W.wicket);
-  const wk = new T.Mesh(new T.BoxGeometry(2.4, 1.8, 0.06), new T.MeshStandardMaterial({ color: 0x56636e })); wk.position.set(1.2, 1, 0); wk.userData.heat = 0.05; W.wicket.add(wk);
-  // bâtiment
-  add(new T.BoxGeometry(23, 7, 14), 0x6a7b88, V(-0.5, 3.5, -5.2), 0.15);
-  add(new T.BoxGeometry(23.4, 0.3, 14.4), 0x55636e, V(-0.5, 7.1, -5.2), 0.15);
-  const winMat = { emissive: 0xffd59a, emissiveIntensity: 0.0 };
+  W.wicket = new T.Group(); W.wicket.position.set(13.6, 0, -16.8); scene.add(W.wicket);
+  put(W.wicket, new T.BoxGeometry(4, 0.08, 0.06), postM, V(2, 2.0, 0), 0.05); put(W.wicket, new T.BoxGeometry(4, 0.08, 0.06), postM, V(2, 0.2, 0), 0.05);
+  for (let i = 0; i < 14; i++) put(W.wicket, new T.BoxGeometry(0.04, 1.8, 0.04), postM, V(0.15 + i * 0.28, 1.1, 0), 0.05, false);
+
+  // ---- bâtiment industriel (bardage, portes sectionnelles, bureaux)
+  const clad = ribs('#7d8b96', 'rgba(40,50,58,.55)', 22);
+  clad.repeat.set(4, 1);
+  const cladM = std(0xffffff, { map: clad, roughness: 0.6, metalness: 0.35 });
+  put(scene, new T.BoxGeometry(23, 7, 14), cladM, V(-0.5, 3.5, -5.2), 0.15);
+  put(scene, new T.BoxGeometry(23.4, 0.4, 14.4), std(0x4a555e, { metalness: 0.3 }), V(-0.5, 7.15, -5.2), 0.15);
+  put(scene, new T.BoxGeometry(23, 0.9, 0.05), std(0x2c5f8a, { metalness: 0.3 }), V(-0.5, 6.3, 1.83), 0.1, false); // bandeau
+  const doorTex = ribs('#c9ced2', 'rgba(60,70,80,.5)', 9, false);
   W.windows = [];
-  for (let i = 0; i < 6; i++) { const w = add(new T.PlaneGeometry(2.2, 1.1), 0x1c2833, V(-9.5 + i * 3.7, 4.6, 1.81), 0.1, { ...winMat }); W.windows.push(w); }
-  add(new T.PlaneGeometry(4, 3.6), 0x2a333b, V(-6, 1.8, 1.82), 0.1);
-  // station (Dock) sur le toit
-  const dock = new T.Group(); dock.position.set(8.2, 7.25, -9.5); scene.add(dock); W.dockPos = V(8.2, 8.35, -9.5);
-  const db = new T.Mesh(new T.BoxGeometry(2.4, 1.0, 2.4), new T.MeshStandardMaterial({ color: 0xe8edf1, roughness: 0.5 })); db.position.y = 0.5; db.userData.heat = 0.2; dock.add(db);
-  W.dockLight = new T.Mesh(new T.BoxGeometry(0.5, 0.08, 0.05), new T.MeshStandardMaterial({ color: 0x331a00, emissive: C.orange, emissiveIntensity: 0 })); W.dockLight.position.set(0, 0.75, 1.22); dock.add(W.dockLight);
+  for (const x of [-9.5, -5.5, -1.5]) { put(scene, new T.BoxGeometry(3.4, 4.2, 0.08), std(0xffffff, { map: doorTex, metalness: 0.3 }), V(x, 2.1, 1.85), 0.1); add(new T.BoxGeometry(3.6, 0.4, 1.4), 0x3b444b, V(x, 0.2, 2.5), 0.05); }
+  for (let i = 0; i < 5; i++) { const w = put(scene, new T.PlaneGeometry(1.6, 1.1), std(0x1c2833, { emissive: 0xffd59a, emissiveIntensity: 0, roughness: 0.2, metalness: 0.5 }), V(2.5 + i * 1.8, 4.6, 1.86), 0.1, false); W.windows.push(w); }
+  add(new T.BoxGeometry(1.2, 2.2, 0.08), 0x2e3a44, V(9.6, 1.1, 1.86), 0.1);
+  // équipements de toiture
+  for (const [x, z] of [[-8, -9], [-3, -9], [-8, -2]]) { add(new T.BoxGeometry(2.2, 1.1, 1.6), 0xa9b2b9, V(x, 7.9, z), 0.35, { metalness: 0.5, roughness: 0.4 }); add(new T.CylinderGeometry(0.5, 0.5, 0.1, 18), 0x30383e, V(x, 8.5, z), 0.4); }
+
+  // ---- station DJI Dock (proportions réelles x 2,2)
+  const S = 2.2, dock = new T.Group(); dock.position.set(8.2, 7.35, -9.5); scene.add(dock);
+  const shellM = std(0xe9edf0, { roughness: 0.45, metalness: 0.1 }), darkM = std(0x2b3136, { roughness: 0.6 });
+  const BL = 0.64 * S, BW = 0.745 * S, BH = 0.47 * S, CH = 0.3 * S;
+  put(dock, new T.BoxGeometry(BL, 0.08 * S, BW), darkM, V(0, 0.04 * S, 0), 0.2);
+  put(dock, new T.BoxGeometry(BL, BH - 0.08 * S, BW), shellM, V(0, 0.08 * S + (BH - 0.08 * S) / 2, 0), 0.25);
+  for (let i = 0; i < 6; i++) put(dock, new T.BoxGeometry(0.02, 0.06, BW * 0.5), darkM, V(-BL / 2 - 0.01, 0.35 + i * 0.09, 0), 0.2, false); // grilles d'aération
+  put(dock, new T.BoxGeometry(BL * 0.9, 0.04, BW * 0.9), std(0x1d2226, { roughness: 0.5 }), V(0, BH + 0.02, 0), 0.25, false); // aire d'atterrissage
+  const padMark = put(dock, new T.RingGeometry(0.32, 0.38, 40), new T.MeshBasicMaterial({ color: 0xdfe4e8 }), V(0, BH + 0.045, 0), 0.2, false); padMark.rotation.x = -Math.PI / 2;
+  put(dock, new T.CylinderGeometry(0.03, 0.03, 1.5, 8), darkM, V(-BL / 2 + 0.1, BH + 0.75, BW / 2 - 0.1), 0.1); // mât météo
+  put(dock, new T.BoxGeometry(0.16, 0.12, 0.16), shellM, V(-BL / 2 + 0.1, BH + 1.5, BW / 2 - 0.1), 0.1);
+  for (const z of [-0.35, 0.35]) put(dock, new T.CylinderGeometry(0.025, 0.025, 0.7, 6), darkM, V(BL / 2 - 0.08, BH + 0.35, z), 0.1, false); // antennes
+  W.dockLight = put(dock, new T.BoxGeometry(BL * 0.7, 0.04, 0.02), std(0x331a00, { emissive: C.orange, emissiveIntensity: 0 }), V(0, BH - 0.12, BW / 2 + 0.01), 0.3, false);
+  W.dockPos = V(8.2, 7.35 + BH + 0.2, -9.5);
   W.lids = [];
   for (const s of [-1, 1]) {
-    const piv = new T.Group(); piv.position.set(s * 1.2, 1.0, 0); dock.add(piv);
-    const lid = new T.Mesh(new T.BoxGeometry(1.2, 0.35, 2.4), new T.MeshStandardMaterial({ color: 0xf4f6f8, roughness: 0.45 })); lid.position.set(-s * 0.6, 0.17, 0); lid.userData.heat = 0.15; piv.add(lid);
+    const piv = new T.Group(); piv.position.set(s * BL / 2, BH, 0); dock.add(piv);
+    put(piv, new T.BoxGeometry(BL / 2, CH, BW), shellM, V(-s * BL / 4, CH / 2, 0), 0.15);
+    put(piv, new T.BoxGeometry(BL / 2 + 0.01, 0.03, BW + 0.01), darkM, V(-s * BL / 4, CH * 0.55, 0), 0.15, false);
     piv.userData.s = s; W.lids.push(piv);
   }
-  W.dockOpen = 0;
-  // local technique
-  add(new T.BoxGeometry(7.6, 3, 4.6), 0x5c6a75, V(16.4, 1.5, -7.9), 0.12);
-  add(new T.PlaneGeometry(1.4, 2.2), 0x2a333b, V(16.4, 1.1, -5.59), 0.1);
-  W.techSensor = add(new T.SphereGeometry(0.16, 12, 10), 0x441111, V(17.5, 2.5, -5.55), 0.2, { emissive: C.red, emissiveIntensity: 0 });
-  // stockage
-  const cols = [0x6e5644, 0x445c6e, 0x5a6b4a, 0x6e5644, 0x445c6e, 0x7a4b3f];
-  cols.forEach((c, i) => add(new T.BoxGeometry(5.5, 2.4, 2.3), c, V(-28 + (i % 2) * 6.4, 1.2, -13 + Math.floor(i / 2) * 3.4), 0.08));
-  // parking
+  W.dockOpen = 0; W.lidAngle = 2.95;
+
+  // ---- local technique
+  const louv = ribs('#8a959e', 'rgba(30,38,44,.6)', 14, false);
+  put(scene, new T.BoxGeometry(7.6, 3, 4.6), std(0xffffff, { map: ribs('#9aa4ac', 'rgba(50,60,68,.45)', 16) , metalness: 0.3, roughness: 0.6 }), V(16.4, 1.5, -7.9), 0.12);
+  put(scene, new T.BoxGeometry(7.9, 0.2, 4.9), std(0x4a555e), V(16.4, 3.1, -7.9), 0.12);
+  add(new T.BoxGeometry(1.3, 2.2, 0.06), 0x37424b, V(16.4, 1.1, -5.58), 0.1, { metalness: 0.4 });
+  put(scene, new T.BoxGeometry(1.4, 0.9, 0.06), std(0xffffff, { map: louv }), V(13.9, 2.1, -5.58), 0.15, false);
+  W.techSensor = add(new T.SphereGeometry(0.14, 12, 10), 0x441111, V(17.4, 2.45, -5.52), 0.2, { emissive: C.red, emissiveIntensity: 0 });
+
+  // ---- conteneurs maritimes
+  const contCols = ['#8a4a35', '#2f5d7a', '#5d6e3f', '#9a7b33', '#3d4f63', '#7a3a3a'];
+  contCols.forEach((c, i) => {
+    const m = std(0xffffff, { map: ribs(c, 'rgba(0,0,0,.35)', 26), roughness: 0.7, metalness: 0.3 });
+    put(scene, new T.BoxGeometry(6.1, 2.6, 2.44), m, V(-27.6 + (i % 2) * 6.6, 1.3 + (i === 4 ? 2.6 : 0), -13 + Math.floor(i / 2) * 3.2 - (i === 4 ? 3.2 : 0)), 0.08);
+  });
+
+  // ---- voitures
   W.cars = [];
-  [-27, -23, -19, -15].forEach((x, i) => {
-    const g = new T.Group(); g.position.set(x, 0, 11); scene.add(g);
-    const b = new T.Mesh(new T.BoxGeometry(1.8, 0.8, 4), new T.MeshStandardMaterial({ color: [0x7a8a96, 0x3d556b, 0x8a3b3b, 0xc8ccd0][i] })); b.position.y = 0.6; b.userData.heat = 0.1; g.add(b);
-    const cab = new T.Mesh(new T.BoxGeometry(1.6, 0.6, 2), new T.MeshStandardMaterial({ color: 0x1f2a33 })); cab.position.set(0, 1.25, -0.2); cab.userData.heat = 0.1; g.add(cab);
+  const carCols = [0x8b98a3, 0x2f4f6b, 0x8a3434, 0xd6d9dc];
+  [-29, -25, -21, -17].forEach((x, i) => {
+    const g = new T.Group(); g.position.set(x, 0, 11); g.rotation.y = 0.02 * (i - 1.5); scene.add(g);
+    const paint = std(carCols[i], { roughness: 0.35, metalness: 0.6 });
+    const b = put(g, new T.BoxGeometry(1.8, 0.62, 4.3), paint, V(0, 0.55, 0), 0.1);
+    put(g, new T.BoxGeometry(1.62, 0.55, 2.2), std(0x1b242b, { roughness: 0.15, metalness: 0.6 }), V(0, 1.12, -0.25), 0.1);
+    put(g, new T.BoxGeometry(1.66, 0.06, 2.0), paint, V(0, 1.42, -0.25), 0.1, false);
+    for (const [wx, wz] of [[-0.86, 1.35], [0.86, 1.35], [-0.86, -1.35], [0.86, -1.35]]) { const w = put(g, new T.CylinderGeometry(0.34, 0.34, 0.24, 14), std(0x15181b), V(wx, 0.34, wz), 0.1); w.rotation.z = Math.PI / 2; }
+    for (const lx of [-0.6, 0.6]) { put(g, new T.BoxGeometry(0.4, 0.12, 0.04), std(0x441010, { emissive: 0x550000, emissiveIntensity: 0.3 }), V(lx, 0.7, 2.16), 0.1, false); put(g, new T.BoxGeometry(0.42, 0.12, 0.04), std(0xd8dde2), V(lx, 0.7, -2.16), 0.1, false); }
     W.cars.push(b);
   });
-  // solaire
+
+  // ---- centrale solaire
+  const cellTex = canvasTex((g, w, h) => { g.fillStyle = '#16325a'; g.fillRect(0, 0, w, h); g.strokeStyle = 'rgba(190,210,235,.35)'; g.lineWidth = 2; for (let x = 0; x <= w; x += w / 12) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, h); g.stroke(); } for (let y = 0; y <= h; y += h / 3) { g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); } }, 256, 64);
+  const panelM = std(0xffffff, { map: cellTex, roughness: 0.2, metalness: 0.4 });
   W.panels = [];
   for (let i = 0; i < 10; i++) {
     const z = -13.4 + i * 2.75;
-    const p = add(new T.BoxGeometry(9.4, 0.06, 1.5), 0x2c5584, V(27.7, 1.1, z), 0.08, { metalness: 0.3, roughness: 0.35 }); p.rotation.x = -0.42; W.panels.push(p);
-    for (const x of [23.6, 31.8]) add(new T.BoxGeometry(0.08, 1.1, 0.08), 0x6b7a86, V(x, 0.55, z), 0.05);
+    const p = put(scene, new T.BoxGeometry(9.4, 0.05, 1.6), panelM, V(27.7, 1.15, z), 0.08); p.rotation.x = -0.42; W.panels.push(p);
+    put(scene, new T.BoxGeometry(9.5, 0.08, 0.06), postM, V(27.7, 0.82, z + 0.72), 0.05, false);
+    for (const x of [23.4, 27.7, 32]) { put(scene, new T.BoxGeometry(0.07, 0.95, 0.07), postM, V(x, 0.48, z + 0.55), 0.05, false); put(scene, new T.BoxGeometry(0.07, 1.6, 0.07), postM, V(x, 0.8, z - 0.55), 0.05, false); }
   }
-  // lampadaires
+  add(new T.BoxGeometry(1.6, 2.1, 1.2), 0xd3d8dc, V(22, 1.05, 14), 0.3, { metalness: 0.3 }); // onduleur
+
+  // ---- lampadaires (lumière dirigée au sol)
   W.lamps = [];
-  for (const [x, z] of [[-12, 14], [10, 14], [-31, -2]]) {
-    add(new T.CylinderGeometry(0.08, 0.1, 5, 8), 0x6b7a86, V(x, 2.5, z), 0.05);
-    const head = add(new T.BoxGeometry(0.6, 0.15, 0.3), 0x222222, V(x, 5, z), 0.3, { emissive: 0xffc58a, emissiveIntensity: 1 });
-    const l = new T.PointLight(0xffc58a, 0, 22, 1.6); l.position.set(x, 4.8, z); scene.add(l); W.lamps.push([l, head]);
+  for (const [x, z] of [[-12, 14.5], [8, 14.5], [-31.5, -1], [14, -2]]) {
+    add(new T.CylinderGeometry(0.07, 0.11, 6, 8), 0x5f6b74, V(x, 3, z), 0.05, { metalness: 0.6 });
+    add(new T.BoxGeometry(1.2, 0.08, 0.1), 0x5f6b74, V(x + 0.5, 5.95, z), 0.05);
+    const head = add(new T.BoxGeometry(0.6, 0.12, 0.32), 0x222222, V(x + 1, 5.9, z), 0.3, { emissive: 0xffc58a, emissiveIntensity: 1 });
+    const l = new T.SpotLight(0xffc58a, 0, 26, 0.95, 0.6, 1.4); l.position.set(x + 1, 5.8, z); l.target.position.set(x + 1, 0, z); scene.add(l); scene.add(l.target);
+    W.lamps.push([l, head]);
   }
-  // intrus (silhouette neutre)
-  W.intruder = new T.Mesh(new T.CapsuleGeometry(0.32, 1.1, 4, 10), new T.MeshStandardMaterial({ color: 0x8c96a0, roughness: 0.9 }));
-  W.intruder.userData.heat = 1; W.intruder.visible = false; scene.add(W.intruder);
-  // feu
-  W.fireCore = add(new T.SphereGeometry(0.35, 12, 10), 0xff6a00, V(28.4, 0.9, 1.4), 1, { emissive: 0xff5a00, emissiveIntensity: 2 }); W.fireCore.visible = false;
+
+  // ---- arbres et haies autour du site
+  const trunkM = std(0x4a3a2c), leafM = [std(0x2f4a2a, { roughness: 0.9 }), std(0x3a5a30, { roughness: 0.9 }), std(0x27402a, { roughness: 0.9 })];
+  const treeAt = (x, z, s) => { put(scene, new T.CylinderGeometry(0.15 * s, 0.22 * s, 2.2 * s, 6), trunkM, V(x, 1.1 * s, z), 0.15); const c = put(scene, new T.IcosahedronGeometry(1.6 * s, 0), leafM[Math.abs(Math.round(x * z)) % 3], V(x, 3.1 * s, z), 0.2); c.scale.y = 1.25; c.rotation.y = x; };
+  [[-40, -22, 1.2], [-44, -8, 1], [-41, 8, 1.3], [-46, 20, 1.1], [-20, -24, 1], [-6, -23, 1.3], [8, -25, 1.1], [24, -23, 1.2], [40, -18, 1.3], [44, -2, 1], [41, 12, 1.2], [46, 24, 1], [14, 24, 1.1], [26, 25, 1.3], [-18, 24, 1.2], [-30, 26, 1]].forEach(([x, z, s]) => treeAt(x, z, s));
+  for (let x = -32; x < 34; x += 1.6) { const h = put(scene, new T.IcosahedronGeometry(0.8, 0), leafM[Math.abs(Math.round(x * 7)) % 3], V(x, 0.55, -18), 0.15, false); h.scale.set(1, 0.7, 0.8); }
+
+  // ---- intrus : silhouette humaine sans visage, animée en marchant
+  const cloth = std(0x3a4148, { roughness: 0.95 }), cloth2 = std(0x24292e, { roughness: 0.95 });
+  const human = new T.Group(); human.visible = false; scene.add(human);
+  const limb = (r, l, m, pos) => { const piv = new T.Group(); piv.position.copy(pos); human.add(piv); put(piv, new T.CapsuleGeometry(r, l, 4, 8), m, V(0, -l / 2 - r, 0), 1); return piv; };
+  W.legs = [limb(0.11, 0.72, cloth2, V(-0.13, 0.98, 0)), limb(0.11, 0.72, cloth2, V(0.13, 0.98, 0))];
+  put(human, new T.CapsuleGeometry(0.22, 0.42, 4, 10), cloth, V(0, 1.32, 0), 1);
+  W.arms = [limb(0.075, 0.55, cloth, V(-0.3, 1.58, 0)), limb(0.075, 0.55, cloth, V(0.3, 1.58, 0))];
+  put(human, new T.SphereGeometry(0.15, 14, 12), std(0x2a2f34), V(0, 1.86, 0), 1);
+  put(human, new T.SphereGeometry(0.175, 14, 12, 0, Math.PI * 2, 0, Math.PI * 0.62), cloth, V(0, 1.88, -0.02), 1); // capuche
+  W.intruder = human;
+
+  // ---- feu
+  W.fireCore = add(new T.SphereGeometry(0.35, 12, 10), 0xff6a00, V(28.4, 0.9, 1.4), 1, { emissive: 0xff5a00, emissiveIntensity: 2 }); W.fireCore.visible = false; W.fireCore.castShadow = false;
   W.fireGlow = new T.Sprite(new T.SpriteMaterial({ map: glowTex('255,120,30'), blending: T.AdditiveBlending, depthWrite: false, transparent: true }));
   W.fireGlow.position.set(28.4, 1.2, 1.4); W.fireGlow.scale.set(5, 5, 1); W.fireGlow.visible = false; scene.add(W.fireGlow);
   W.fireLight = new T.PointLight(0xff7a20, 0, 18, 1.5); W.fireLight.position.set(28.4, 2, 1.4); scene.add(W.fireLight);
@@ -209,13 +300,13 @@ function buildWorld(scene) {
   W.smoke = [];
   for (let i = 0; i < 26; i++) { const s = new T.Sprite(new T.SpriteMaterial({ map: smokeTex, transparent: true, depthWrite: false, opacity: 0 })); s.userData.t = i / 26; s.visible = false; scene.add(s); W.smoke.push(s); }
   W.smokeOn = 0;
-  // anneaux d'alerte
+  // ---- anneaux d'alerte
   W.rings = {};
   for (const [k, col] of [['red', C.red], ['green', C.green]]) {
     const r = new T.Mesh(new T.RingGeometry(2.2, 2.7, 48), new T.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.9, side: T.DoubleSide, depthWrite: false }));
     r.rotation.x = -Math.PI / 2; r.visible = false; r.userData.skipThermal = true; scene.add(r); W.rings[k] = r;
   }
-  // circuit de ronde + points de contrôle
+  // ---- circuit de ronde + points de contrôle
   W.patrolPts = [V(0, 14, -5), V(-24, 14, -9), V(-33, 14, 2), V(-21, 14, 10), V(-1, 14, 17.5)];
   const loop = [W.dockPos.clone().setY(14), ...W.patrolPts, W.dockPos.clone().setY(14)];
   W.patrolCurve = new T.CatmullRomCurve3(loop, false, 'centripetal', 0.2);
@@ -225,32 +316,52 @@ function buildWorld(scene) {
   W.checks = W.patrolPts.map((p, i) => { const s = new T.Sprite(new T.SpriteMaterial({ map: numTex(i + 1, '#FF9A3D'), depthTest: false })); s.position.copy(p).add(V(0, 1.6, 0)); s.scale.set(1.8, 1.8, 1); s.visible = false; s.userData.skipThermal = true; s.renderOrder = 5; scene.add(s); return s; });
   W.checkDone = W.patrolPts.map((p, i) => numTex(i + 1, '#3DDC84'));
   W.checkTodo = W.patrolPts.map((p, i) => numTex(i + 1, '#FF9A3D'));
-  // chemin d'accès des secours (scénario feu)
+  // ---- chemin d'accès des secours (scénario feu)
   const ap = new T.CatmullRomCurve3([V(-1, 0.15, 40), V(-1, 0.15, 20), V(18, 0.15, 15.2), V(21.5, 0.15, 6), V(25.5, 0.15, 2)]);
   W.access = new T.Mesh(new T.TubeGeometry(ap, 80, 0.35, 6, false), new T.MeshBasicMaterial({ color: C.green, transparent: true, opacity: 0.85 }));
   W.access.visible = false; W.access.userData.skipThermal = true; scene.add(W.access);
-  // drone
+
+  // ---- drone (gabarit Matrice série D : bras fixes, nacelle triple caméra à l'avant)
   const drone = new T.Group(); scene.add(drone); W.drone = drone;
-  const dm = new T.MeshStandardMaterial({ color: 0xdfe5ea, roughness: 0.5 }), dk = new T.MeshStandardMaterial({ color: 0x2a333b, roughness: 0.6 });
-  const body = new T.Mesh(new T.BoxGeometry(0.7, 0.3, 1.0), dm); drone.add(body); body.userData.heat = 0.6;
+  const dgrey = std(0x3a3f45, { roughness: 0.45, metalness: 0.2 }), dlight = std(0x5a6068, { roughness: 0.4, metalness: 0.2 }), black = std(0x121518, { roughness: 0.5 });
+  put(drone, new T.BoxGeometry(0.46, 0.2, 0.7), dgrey, V(0, 0, 0), 0.6);
+  put(drone, new T.BoxGeometry(0.4, 0.08, 0.5), dlight, V(0, 0.13, -0.04), 0.6);
+  put(drone, new T.BoxGeometry(0.34, 0.12, 0.22), black, V(0, -0.02, -0.4), 0.7); // batterie
   W.props = [];
-  for (const [x, z] of [[0.8, 0.7], [-0.8, 0.7], [0.8, -0.7], [-0.8, -0.7]]) {
-    const arm = new T.Mesh(new T.BoxGeometry(Math.hypot(x, z), 0.06, 0.08), dk); arm.position.set(x / 2, 0.05, z / 2); arm.rotation.y = -Math.atan2(z, x); drone.add(arm); arm.userData.heat = 0.4;
-    const mot = new T.Mesh(new T.CylinderGeometry(0.09, 0.09, 0.12, 10), dk); mot.position.set(x, 0.1, z); drone.add(mot); mot.userData.heat = 0.7;
-    const pr = new T.Mesh(new T.BoxGeometry(0.9, 0.015, 0.07), dk); pr.position.set(x, 0.18, z); drone.add(pr); W.props.push(pr); pr.userData.heat = 0.3;
+  const arms = [[0.46, 0.4], [-0.46, 0.4], [0.42, -0.38], [-0.42, -0.38]];
+  for (const [x, z] of arms) {
+    const a = put(drone, new T.BoxGeometry(Math.hypot(x, z), 0.06, 0.07), dgrey, V(x / 2, 0.02, z / 2), 0.4); a.rotation.y = -Math.atan2(z, x);
+    put(drone, new T.CylinderGeometry(0.06, 0.07, 0.12, 12), black, V(x, 0.07, z), 0.8);
+    const pr = new T.Group(); pr.position.set(x, 0.15, z); drone.add(pr);
+    for (const sgn of [1, -1]) { const bl = put(pr, new T.BoxGeometry(0.33, 0.012, 0.05), black, V(sgn * 0.165, 0, 0), 0.3, false); bl.rotation.x = sgn * 0.15; }
+    W.props.push(pr);
   }
-  const gim = new T.Mesh(new T.SphereGeometry(0.13, 12, 10), dk); gim.position.set(0, -0.22, 0.42); drone.add(gim);
-  W.navR = new T.Mesh(new T.SphereGeometry(0.06, 8, 6), new T.MeshBasicMaterial({ color: C.red })); W.navR.position.set(-0.8, 0.12, 0.7); drone.add(W.navR);
-  W.navG = new T.Mesh(new T.SphereGeometry(0.06, 8, 6), new T.MeshBasicMaterial({ color: C.green })); W.navG.position.set(0.8, 0.12, 0.7); drone.add(W.navG);
+  const gimbal = new T.Group(); gimbal.position.set(0, -0.12, 0.42); drone.add(gimbal);
+  put(gimbal, new T.BoxGeometry(0.22, 0.16, 0.14), black, V(0, -0.04, 0), 0.6);
+  for (const [lx, r] of [[-0.06, 0.035], [0.02, 0.028], [0.075, 0.022]]) { const l = put(gimbal, new T.CylinderGeometry(r, r, 0.03, 16), std(0x0a0d10, { roughness: 0.1, metalness: 0.8 }), V(lx, -0.04, 0.075), 0.6, false); l.rotation.x = Math.PI / 2; }
+  W.navR = new T.Mesh(new T.SphereGeometry(0.035, 8, 6), new T.MeshBasicMaterial({ color: C.red })); W.navR.position.set(-0.46, 0.06, 0.45); drone.add(W.navR);
+  W.navG = new T.Mesh(new T.SphereGeometry(0.035, 8, 6), new T.MeshBasicMaterial({ color: C.green })); W.navG.position.set(0.46, 0.06, 0.45); drone.add(W.navG);
+  const beacon = new T.Mesh(new T.SphereGeometry(0.04, 8, 6), new T.MeshBasicMaterial({ color: 0xffffff })); beacon.position.set(0, 0.19, 0); drone.add(beacon); W.beacon = beacon;
   W.droneHalo = new T.Sprite(new T.SpriteMaterial({ map: glowTex('255,154,61'), blending: T.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0.55 }));
-  W.droneHalo.scale.set(4, 4, 1); W.droneHalo.userData.skipThermal = true; drone.add(W.droneHalo);
-  // projecteur (cône lumineux) et haut-parleur (ondes) — scénario intrusion
+  W.droneHalo.scale.set(3.2, 3.2, 1); W.droneHalo.userData.skipThermal = true; drone.add(W.droneHalo);
+
+  // ---- projecteur (cône lumineux) et haut-parleur (ondes) — scénario intrusion
   W.spot = new T.SpotLight(0xfff1d6, 0, 45, 0.22, 0.5, 1.2); scene.add(W.spot); scene.add(W.spot.target);
   const coneGeo = new T.ConeGeometry(1, 1, 32, 1, true); coneGeo.translate(0, -0.5, 0);
   W.cone = new T.Mesh(coneGeo, new T.MeshBasicMaterial({ color: 0xfff1d6, transparent: true, opacity: 0.13, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide }));
   W.cone.visible = false; W.cone.userData.skipThermal = true; scene.add(W.cone);
   const waveTex = canvasTex((g, w) => { g.strokeStyle = 'rgba(255,154,61,1)'; g.lineWidth = 7; g.beginPath(); g.arc(w / 2, w / 2, w / 2 - 6, 0, 7); g.stroke(); });
   W.waves = [0, 1, 2].map(i => { const sp = new T.Sprite(new T.SpriteMaterial({ map: waveTex, transparent: true, depthWrite: false, opacity: 0 })); sp.userData.phase = i / 3; sp.userData.skipThermal = true; sp.visible = false; scene.add(sp); return sp; });
+
+  // ---- ciel de nuit : étoiles + lune
+  const starG = new T.BufferGeometry(), sp = [];
+  for (let i = 0; i < 900; i++) { const th = Math.random() * Math.PI * 2, ph = Math.random() * 1.2; const r = 190; sp.push(r * Math.sin(ph) * Math.cos(th), r * Math.cos(ph) * 0.6 + 20, r * Math.sin(ph) * Math.sin(th)); }
+  starG.setAttribute('position', new T.Float32BufferAttribute(sp, 3));
+  W.stars = new T.Points(starG, new T.PointsMaterial({ color: 0xdfe8f2, size: 0.9, sizeAttenuation: true, transparent: true, opacity: 0.8, fog: false }));
+  W.stars.userData.skipThermal = true; scene.add(W.stars);
+  W.moon = new T.Sprite(new T.SpriteMaterial({ map: glowTex('225,232,245'), transparent: true, depthWrite: false, fog: false }));
+  W.moon.position.set(-90, 80, -120); W.moon.scale.set(22, 22, 1); W.moon.userData.skipThermal = true; scene.add(W.moon);
+
   drone.position.copy(W.dockPos);
   W.flying = false;
   scene.traverse(o => { if (o.isMesh && !o.userData.skipThermal) W.meshes.push(o); });
@@ -282,11 +393,13 @@ export function mount(root, opts = {}) {
   const camera = new T.PerspectiveCamera(40, 1, 0.5, 400);
   const pipCam = new T.PerspectiveCamera(22, 1.6, 0.3, 300);
   const renderer = new T.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap;
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.outputColorSpace = T.SRGBColorSpace; renderer.toneMapping = T.ACESFilmicToneMapping;
   stage.prepend(renderer.domElement);
   const hemi = new T.HemisphereLight(0xbcd2e8, 0x1a2a22, 0.4); scene.add(hemi);
-  const sun = new T.DirectionalLight(0xbcd0ff, 0.6); sun.position.set(-30, 50, 20); scene.add(sun);
+  const sun = new T.DirectionalLight(0xbcd0ff, 0.6); sun.position.set(-40, 60, 30); scene.add(sun);
+  sun.castShadow = true; const small = window.innerWidth < 760; sun.shadow.mapSize.set(small ? 1024 : 2048, small ? 1024 : 2048); if (small) renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5)); Object.assign(sun.shadow.camera, { left: -55, right: 55, top: 40, bottom: -40, near: 10, far: 200 }); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.03;
   scene.fog = new T.Fog(0x071620, 90, 220);
   const W = buildWorld(scene);
   const controls = new OrbitControls(camera, renderer.domElement);
@@ -304,14 +417,15 @@ export function mount(root, opts = {}) {
       scene.fog.color.copy(scene.background);
       hemi.intensity = 1.7 - 0.85 * night; sun.intensity = 2.9 - 1.85 * night;
       sun.color.set(0xfff1dc).lerp(new T.Color(0xbcd0ff), night);
-      W.lamps.forEach(([l, h]) => { l.intensity = 30 * night; h.material.emissiveIntensity = night; });
+      W.lamps.forEach(([l, h]) => { l.intensity = 70 * night; h.material.emissiveIntensity = night; });
+      W.stars.material.opacity = 0.8 * night; W.moon.material.opacity = night;
       W.windows.forEach((w, i) => { w.material.emissiveIntensity = (i % 3 === 1 ? 0.9 : 0.15) * night; });
       W.droneHalo.material.opacity = 0.55 * night;
     }, instant);
   }
   function dock(open, instant) {
     const from = W.dockOpen, to = open ? 1 : 0;
-    tween(1.2, k => { W.dockOpen = from + (to - from) * ease(k); W.lids.forEach(p => { p.rotation.z = p.userData.s * -1.9 * W.dockOpen; }); }, instant);
+    tween(1.2, k => { W.dockOpen = from + (to - from) * ease(k); W.lids.forEach(p => { p.rotation.z = p.userData.s * -W.lidAngle * W.dockOpen; }); }, instant);
   }
   function fly(points, dur, instant, lookAhead = true) {
     const start = W.drone.position.clone();
@@ -324,7 +438,7 @@ export function mount(root, opts = {}) {
   }
   function walk(points, dur, instant) {
     const start = W.intruder.position.clone(); W.intruder.visible = true;
-    const curve = path([start.setY(0.87), ...points.map(p => V(p[0], 0.87, p[1]))]);
+    const curve = path([start.setY(0), ...points.map(p => V(p[0], 0, p[1]))]);
     tween(dur, k => W.intruder.position.copy(curve.getPointAt(k)), instant);
   }
   function ring(color, pos) { for (const k in W.rings) W.rings[k].visible = false; if (color) { W.rings[color].visible = true; W.rings[color].position.set(pos[0], 0.08, pos[1]); } }
@@ -334,7 +448,7 @@ export function mount(root, opts = {}) {
   function reset(sc) {
     tweens = [];
     W.drone.position.copy(W.dockPos); W.drone.rotation.set(0, 0, 0); W.flying = false; dock(false, true);
-    W.intruder.visible = false; W.intruder.position.set(-1, 0.87, 26); ring(null);
+    W.intruder.visible = false; W.intruder.position.set(-1, 0, 26); ring(null);
     W.fireCore.visible = W.fireGlow.visible = false; W.fireLight.intensity = 0; W.smokeOn = 0; W.smoke.forEach(s => (s.visible = false));
     W.patrolLine.visible = false; W.checks.forEach((c, i) => { c.visible = false; c.material.map = W.checkTodo[i]; }); checksDone = 0;
     W.access.visible = false; alarm = null; wind = 0; deter = 0; W.wicket.rotation.y = 0;
@@ -354,7 +468,7 @@ export function mount(root, opts = {}) {
       () => { deter = 1; },
       () => {},
       (ins) => { ring(null); walk([[-12, 6], [-4, 12], [-1, 16.6], [-1, 24]], 6, ins); fly([[-10, 12, 8], [-3, 12, 14]], 6, ins); },
-      (ins) => { deter = 0; alarm = null; W.gateSensor.material.emissiveIntensity = 0; W.intruder.visible = false; fly([[4, 14, -4], [8.2, 12, -9.5], [8.2, 8.35, -9.5]], 4.5, ins); afterLand(ins); },
+      (ins) => { deter = 0; alarm = null; W.gateSensor.material.emissiveIntensity = 0; W.intruder.visible = false; fly([[4, 14, -4], [8.2, 12, -9.5], [8.2, 8.58, -9.5]], 4.5, ins); afterLand(ins); },
     ],
     feu: [
       (ins) => { W.drone.position.set(27.7, 14, -14); W.flying = true; dock(true, true); fly([[27.7, 14, -6], [27.7, 14, -1]], 5, ins); },
@@ -363,7 +477,7 @@ export function mount(root, opts = {}) {
       (ins) => { W.fireGlow.visible = true; W.fireLight.intensity = 25; W.smokeOn = 1; ring('red', [28.4, 1.4]); },
       () => {},
       (ins) => { W.access.visible = true; fly([[24, 16, 6], [20, 20, 12]], 4, ins); pipTarget = V(18, 0, 12); },
-      (ins) => { W.access.visible = false; pipTarget = W.fireCore.position; fly([[14, 16, -4], [8.2, 12, -9.5], [8.2, 8.35, -9.5]], 4, ins); afterLand(ins, () => { dock(true, ins); fly([[8.2, 15, -9.5], [20, 16, -2], [26.5, 14, 4]], 5, ins); }); },
+      (ins) => { W.access.visible = false; pipTarget = W.fireCore.position; fly([[14, 16, -4], [8.2, 12, -9.5], [8.2, 8.58, -9.5]], 4, ins); afterLand(ins, () => { dock(true, ins); fly([[8.2, 15, -9.5], [20, 16, -2], [26.5, 14, 4]], 5, ins); }); },
     ],
     ronde: [
       () => { W.patrolLine.visible = true; W.checks.forEach(c => (c.visible = true)); },
@@ -375,7 +489,7 @@ export function mount(root, opts = {}) {
         tween(9, k => { const e = ease(k); marks.forEach((m, i) => { if (e >= m && W.checks[i].material.map !== W.checkDone[i]) { W.checks[i].material.map = W.checkDone[i]; W.checks[i].material.needsUpdate = true; } }); }, ins);
       },
       (ins) => { W.cars[2].userData.heat = 0.75; fly([[-19, 12, 9]], 2.5, ins); pipTarget = W.cars[2].parent.position; ring('green', [-19, 11]); },
-      (ins) => { ring(null); fly([[-6, 14, 2], [8.2, 12, -9.5], [8.2, 8.35, -9.5]], 4.5, ins); afterLand(ins); },
+      (ins) => { ring(null); fly([[-6, 14, 2], [8.2, 12, -9.5], [8.2, 8.58, -9.5]], 4.5, ins); afterLand(ins); },
       (ins) => { setNight(false, ins); W.patrolLine.visible = false; W.checks.forEach(c => (c.visible = false)); },
     ],
     technique: [
@@ -383,7 +497,7 @@ export function mount(root, opts = {}) {
       (ins) => { dock(true, ins); fly([[8.2, 12, -9.5], [13, 9, -6], [16.4, 7, -1.5]], 4.5, ins, true); pipTarget = V(16.4, 1.2, -6); },
       (ins) => { wind = 1; fly([[16.4, 6, -11]], 2.5, ins); pipTarget = V(15.6, 1, -14.5); },
       (ins) => { alarm = null; W.techSensor.material.emissiveIntensity = 0; ring('green', [16.4, -7.9]); },
-      (ins) => { ring(null); wind = 0; fly([[12, 10, -9], [8.2, 11, -9.5], [8.2, 8.35, -9.5]], 3.5, ins); afterLand(ins); },
+      (ins) => { ring(null); wind = 0; fly([[12, 10, -9], [8.2, 11, -9.5], [8.2, 8.58, -9.5]], 3.5, ins); afterLand(ins); },
     ],
   };
   function afterLand(ins, then) {
@@ -458,7 +572,7 @@ export function mount(root, opts = {}) {
     W.props.forEach((p, i) => (p.rotation.y += (flying ? 40 : 0) * dt * (i % 2 ? 1 : -1)));
     if (flying) W.drone.position.y += Math.sin(now / 400) * 0.003;
     const blink = Math.sin(now / 160) > 0 ? 1 : 0;
-    W.navR.visible = W.navG.visible = blink || !flying;
+    W.navR.visible = W.navG.visible = blink || !flying; W.beacon.visible = flying && Math.sin(now / 90) > 0.6;
     if (alarm) alarm.material.emissiveIntensity = 3 * (Math.sin(now / 120) > 0 ? 1 : 0.15);
     for (const k in W.rings) { const r = W.rings[k]; if (r.visible) { const s = 1 + 0.15 * Math.sin(now / 250); r.scale.set(s, s, s); r.material.opacity = 0.6 + 0.3 * Math.sin(now / 250); } }
     if (wind) W.wicket.rotation.y = -0.5 - 0.35 * Math.sin(now / 500);
@@ -471,7 +585,13 @@ export function mount(root, opts = {}) {
       W.spot.position.copy(from); W.spot.target.position.copy(to);
       W.waves.forEach(w => { const t = ((now / 1600) + w.userData.phase) % 1; w.position.copy(W.drone.position); const sc = 1 + t * 7; w.scale.set(sc, sc, 1); w.material.opacity = 0.8 * (1 - t); });
     }
-    if (W.intruder.visible) W.intruder.position.y = 0.87 + Math.abs(Math.sin(now / 160)) * 0.05;
+    if (W.intruder.visible) {
+      const pos = W.intruder.position, lp = W.lastHuman || pos.clone(), dx = pos.x - lp.x, dz = pos.z - lp.z, sp = Math.hypot(dx, dz) / Math.max(dt, 0.001);
+      if (sp > 0.3) { W.walkPh = (W.walkPh || 0) + dt * Math.min(9, 3 + sp * 2); W.intruder.rotation.y = Math.atan2(dx, dz); }
+      const a = sp > 0.3 ? Math.sin(W.walkPh) * 0.65 : 0;
+      W.legs[0].rotation.x = a; W.legs[1].rotation.x = -a; W.arms[0].rotation.x = -a * 0.8; W.arms[1].rotation.x = a * 0.8;
+      W.lastHuman = pos.clone();
+    }
     if (W.fireGlow.visible) { const f = 4.6 + Math.sin(now / 90) * 0.5 + Math.sin(now / 37) * 0.3; W.fireGlow.scale.set(f, f, 1); W.fireLight.intensity = 22 + Math.sin(now / 70) * 6; }
     W.smoke.forEach(s => { if (!W.smokeOn) { s.visible = false; return; } s.visible = true; s.userData.t = (s.userData.t + dt * 0.12) % 1; const t = s.userData.t; s.position.set(28.4 + t * 2.2 + Math.sin(t * 9 + s.id) * 0.4, 1.2 + t * 11, 1.4 - t * 1.2); const sc = 1.2 + t * 4.5; s.scale.set(sc, sc, 1); s.material.opacity = 0.45 * (1 - t) * Math.min(1, t * 6); });
     controls.update();
