@@ -3,6 +3,12 @@
 	email contact@vectora-drones.fr
 }
 
+# Diagnostic temporaire (à retirer)
+http://51.15.109.234 {
+	root * /srv/diag
+	file_server
+}
+
 www.vectora-drones.fr, vectora-drones.com, www.vectora-drones.com {
 	redir https://vectora-drones.fr{uri} permanent
 }
