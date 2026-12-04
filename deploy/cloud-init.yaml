@@ -1,10 +1,10 @@
 #cloud-config
-# Vectora — installation automatique du serveur web (Ubuntu 24.04, Scaleway).
+# Vectora — installation automatique du serveur web (Ubuntu, Scaleway).
 # À coller dans « Cloud-init » à la création de l'Instance.
 # Avant de coller : remplacer les 3 valeurs entre <...> dans write_files ci-dessous.
 
 package_update: true
-packages: [git, caddy, python3, ufw]
+packages: [git, python3, ufw, curl, gnupg]
 
 write_files:
   - path: /etc/vectora/forms.env
@@ -18,16 +18,35 @@ write_files:
   - path: /etc/vectora/repo
     content: |
       <URL_DU_DEPOT_GITHUB>
+  - path: /etc/systemd/system/vectora-update.service
+    content: |
+      [Unit]
+      Description=Mise a jour du site Vectora depuis GitHub
+      After=network-online.target
+      [Service]
+      Type=oneshot
+      ExecStart=/bin/sh /srv/vectora/deploy/update.sh
+  - path: /etc/systemd/system/vectora-update.timer
+    content: |
+      [Unit]
+      Description=Mise a jour du site Vectora toutes les 5 minutes
+      [Timer]
+      OnBootSec=2min
+      OnUnitActiveSec=5min
+      [Install]
+      WantedBy=timers.target
 
 runcmd:
+  - curl -1sLf https://dl.cloudsmith.io/public/caddy/stable/gpg.key | gpg --dearmor -o /usr/share/keyrings/caddy-stable-archive-keyring.gpg
+  - curl -1sLf https://dl.cloudsmith.io/public/caddy/stable/debian.deb.txt -o /etc/apt/sources.list.d/caddy-stable.list
+  - apt-get update && apt-get install -y caddy
   - useradd --system --home /var/lib/vectora --shell /usr/sbin/nologin vectora || true
   - mkdir -p /var/lib/vectora && chown vectora:vectora /var/lib/vectora && chmod 750 /var/lib/vectora
   - git clone "$(tr -d '[:space:]' < /etc/vectora/repo)" /srv/vectora
   - cp /srv/vectora/deploy/Caddyfile /etc/caddy/Caddyfile
   - cp /srv/vectora/deploy/vectora-forms.service /etc/systemd/system/
-  - chmod +x /srv/vectora/deploy/update.sh
-  - echo '*/5 * * * * root /srv/vectora/deploy/update.sh >> /var/log/vectora-update.log 2>&1' > /etc/cron.d/vectora-update
   - systemctl daemon-reload
-  - systemctl enable --now vectora-forms
+  - systemctl enable --now vectora-forms vectora-update.timer
   - systemctl restart caddy
   - ufw allow OpenSSH && ufw allow 80/tcp && ufw allow 443/tcp && ufw --force enable
+  - sh /srv/vectora/deploy/update.sh

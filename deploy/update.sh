@@ -1,5 +1,5 @@
 #!/bin/sh
-# Récupère la dernière version du site depuis GitHub (lancé toutes les 5 min par cron).
+# Récupère la dernière version du site depuis GitHub (lancé toutes les 5 min par le minuteur systemd vectora-update.timer).
 set -e
 cd /srv/vectora
 before=$(git rev-parse HEAD)

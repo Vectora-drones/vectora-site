@@ -3,10 +3,16 @@
 	email contact@vectora-drones.fr
 }
 
-# Diagnostic temporaire (à retirer)
-http://51.15.109.234, http://d71a1080-d696-4ae2-a341-c1198c5f3482.pub.instances.scw.cloud {
-	root * /srv/diag
-	file_server
+# Diagnostic temporaire (à retirer une fois le HTTPS en place) :
+# http://vectora-drones.fr/diag.txt ; tout le reste part en HTTPS.
+http://vectora-drones.fr {
+	handle /diag.txt {
+		root * /srv/diag
+		file_server
+	}
+	handle {
+		redir https://vectora-drones.fr{uri} permanent
+	}
 }
 
 www.vectora-drones.fr, vectora-drones.com, www.vectora-drones.com {
