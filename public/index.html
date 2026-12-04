@@ -14,6 +14,20 @@
 <style>
 body{margin:0;background:#FFFFFF}
 a{color:#0B1F2A}a:hover{color:#C25800}
+.hero-groupe{position:relative;overflow:hidden;background:#0B1F2A;color:#FFFFFF;min-height:min(78vh,760px);display:flex;align-items:center}
+.hero-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hero-voile{position:absolute;inset:0;background:linear-gradient(90deg,rgba(11,31,42,.92) 0%,rgba(11,31,42,.72) 45%,rgba(11,31,42,.25) 100%),linear-gradient(0deg,rgba(11,31,42,.6) 0%,rgba(11,31,42,0) 40%)}
+.hero-contenu{position:relative;box-sizing:border-box;width:100%;max-width:1200px;margin:0 auto;padding:120px 24px;display:flex;flex-direction:column;gap:28px}
+.hero-sur{margin:0;font-size:13px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:#FF9A3D}
+.hero-titre{margin:0;font-weight:700;font-size:clamp(44px,6vw,84px);line-height:1.02;letter-spacing:-.02em}
+.hero-titre span{display:block;opacity:0;transform:translateY(24px);animation:hero-mot .8s cubic-bezier(.2,.7,.2,1) forwards}
+.hero-titre span:nth-child(1){animation-delay:.2s}
+.hero-titre span:nth-child(2){animation-delay:.9s}
+.hero-titre span:nth-child(3){animation-delay:1.6s;color:#FF9A3D}
+.hero-texte{margin:0;font-size:19px;line-height:1.55;color:#D5DEE6;max-width:620px;opacity:0;animation:hero-mot .8s ease 2.3s forwards}
+@keyframes hero-mot{to{opacity:1;transform:none}}
+@media (max-width:640px){.hero-contenu{padding:88px 20px}.hero-voile{background:rgba(11,31,42,.78)}}
+@media (prefers-reduced-motion:reduce){.hero-titre span,.hero-texte{animation:none;opacity:1;transform:none}.hero-video{display:none}.hero-groupe{background:#0B1F2A url(/assets/hero-groupe-poster.jpg) center/cover}}
 </style>
 </head>
 <body>
@@ -32,11 +46,15 @@ a{color:#0B1F2A}a:hover{color:#C25800}
 </div>
 </header>
 
-<section style="background: #0B1F2A; color: #FFFFFF;">
-<div style="max-width: 1200px; margin: 0 auto; padding: 104px 24px 104px; display: flex; flex-direction: column; gap: 28px;">
-<p style="margin: 0; font-size: 13px; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; color: #FF9A3D;">Vectora Drone Solutions · France entière et outre-mer</p>
-<h1 style="margin: 0; font-family: Montserrat, system-ui, sans-serif; font-weight: 700; font-size: clamp(40px, 5.2vw, 68px); line-height: 1.02; letter-spacing: -0.02em; max-width: 900px;">Surveiller.<br>Lever.<br>Émerveiller.</h1>
-<p style="margin: 0; font-size: 19px; line-height: 1.55; color: #C3CED8; max-width: 640px;">Surveillance, levage, spectacles et services : le drone au service de vos sites et de vos projets. Choisissez votre activité.</p>
+<section class="hero-groupe" aria-label="Présentation de Vectora">
+<video class="hero-video" autoplay muted loop playsinline preload="metadata" poster="/assets/hero-groupe-poster.jpg" aria-hidden="true">
+<source src="/assets/hero-groupe.mp4" type="video/mp4">
+</video>
+<div class="hero-voile" aria-hidden="true"></div>
+<div class="hero-contenu">
+<p class="hero-sur">Vectora Drone Solutions · France entière et outre-mer</p>
+<h1 class="hero-titre"><span>Surveiller.</span> <span>Lever.</span> <span>Émerveiller.</span></h1>
+<p class="hero-texte">Surveillance, levage, spectacles et services : le drone au service de vos sites et de vos projets. Choisissez votre activité.</p>
 </div>
 </section>
 
