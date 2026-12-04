@@ -14,10 +14,13 @@ Variables d'environnement (fichier /etc/vectora/forms.env) :
   PORT             défaut 8080
   DRY_RUN=1        n'envoie pas d'e-mail (tests)
 """
-import html, json, os, time, urllib.parse, urllib.request
+import html, json, os, re, sys, time, urllib.parse, urllib.request
 from collections import defaultdict, deque
 from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import lift_sim  # noqa: E402
 
 ENV = os.environ.get
 PORT = int(ENV('PORT', '8080'))
@@ -38,6 +41,7 @@ LABELS = {
     'events-demande-de-spectacle-ou-de-captation': 'Events — spectacle / captation',
     'services-demande-de-devis-nettoyage': 'Services — devis nettoyage',
     'services-demande-d-etude-epandage': 'Services — étude épandage',
+    'lift-simulateur': 'Lift — simulateur de coût',
 }
 EMAIL_KEYS = ('e-mail', 'e-mail-professionnel', 'email')
 NAME_KEYS = ('nom-et-prenom', 'nom')
@@ -102,8 +106,51 @@ class Handler(BaseHTTPRequestHandler):
         else:
             self._redirect('/')
 
+    def _json(self, code, data):
+        body = json.dumps(data, ensure_ascii=False).encode()
+        self.send_response(code); self.send_header('Content-Type', 'application/json; charset=utf-8')
+        self.send_header('Content-Length', str(len(body))); self.send_header('Cache-Control', 'no-store'); self.end_headers()
+        self.wfile.write(body)
+
+    def _simulateur(self, fields, ip):
+        """Simulateur Lift : résultat relatif renvoyé seulement contre un e-mail valide."""
+        if fields.get('bot-field', [''])[0]:
+            self._json(400, {'erreur': 'Demande refusée.'}); return
+        email = first(fields, EMAIL_KEYS)
+        if not re.fullmatch(r'[^@\s]+@[^@\s]+\.[^@\s]+', email or ''):
+            self._json(400, {'erreur': 'Indiquez une adresse e-mail valide.'}); return
+        try:
+            scen = lift_sim.lire(fields)
+        except ValueError:
+            self._json(400, {'erreur': 'Vérifiez les informations du chantier.'}); return
+        if not rate_ok(ip):
+            self._json(429, {'erreur': 'Trop de simulations d’affilée. Réessayez dans quelques minutes.'}); return
+        publique, interne, resume = lift_sim.calculer(scen)
+        meta = {'page': self.headers.get('Referer', ''), 'received': datetime.now(timezone.utc).astimezone().strftime('%d/%m/%Y %H:%M'),
+                'ip': ip, 'user_agent': self.headers.get('User-Agent', '')[:200]}
+        lignes = []
+        for k, v in interne.items():
+            if v['possible']:
+                lignes.append(f"{lift_sim.NOMS[k]} : ≈ {round(v['cout']):,} € HT (indice {v.get('indice', '-')}) — {v['duree']}".replace(',', ' '))
+            else:
+                lignes.append(f"{lift_sim.NOMS[k]} : non adapté ({v['raison']})")
+        mail_fields = {
+            'e-mail': [email], 'societe': [first(fields, ('societe',))],
+            'chantier': [lift_sim.SITES[scen['site']]], 'poids de la charge la plus lourde': [f"{scen['poids']} kg"],
+            'nombre de charges': [str(scen['nb'])], 'hauteur de pose': [f"{scen['hauteur']} m"],
+            'distance depuis l’accès engins': [f"{scen['distance']} m"], 'accès engins': [lift_sim.ACCES[scen['acces']]],
+            'zone': [lift_sim.ZONES[scen['zone']]], 'résultat (interne, non montré en €)': ['\n'.join(lignes)],
+            'phrase affichée': [resume], 'base de calcul': [lift_sim.VERSION],
+        }
+        sent = send_mail(LABELS['lift-simulateur'], mail_fields, meta)
+        os.makedirs(os.path.dirname(LEADS_FILE), exist_ok=True)
+        with open(LEADS_FILE, 'a', encoding='utf-8') as f:
+            f.write(json.dumps({'form': 'lift-simulateur', 'fields': fields, 'scenario': scen, 'mail_sent': sent, **meta}, ensure_ascii=False) + '\n')
+        self._json(200, {'resultats': publique, 'resume': resume, 'ordre': ['dakota', 'helico', 'grue', 'nacelle']})
+
     def do_POST(self):
-        if self.path.split('?')[0] != '/api/contact':
+        route = self.path.split('?')[0]
+        if route not in ('/api/contact', '/api/simulateur-lift'):
             self.send_error(404); return
         ip = self.headers.get('X-Forwarded-For', self.client_address[0]).split(',')[0].strip()
         length = int(self.headers.get('Content-Length') or 0)
@@ -111,6 +158,8 @@ class Handler(BaseHTTPRequestHandler):
             self.send_error(400); return
         fields = urllib.parse.parse_qs(self.rfile.read(length).decode('utf-8', 'replace'), keep_blank_values=True)
         fields = {k[:60]: [v[:4000] for v in vals][:10] for k, vals in list(fields.items())[:40]}
+        if route == '/api/simulateur-lift':
+            self._simulateur(fields, ip); return
         if fields.get('bot-field', [''])[0]:          # pot de miel rempli = robot
             self._redirect('/merci'); return
         if not rate_ok(ip):

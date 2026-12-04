@@ -204,6 +204,140 @@ button,input,select,textarea,a{font-family:inherit}
 </div>
 </section>
 
+<section id="simulateur" style="background: #F3F5F7;">
+<style>
+.simu{max-width:1200px;margin:0 auto;padding:88px 24px;display:flex;flex-direction:column;gap:36px}
+.simu-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:24px;align-items:start}
+.simu-card{background:#FFFFFF;border-radius:14px;padding:32px;display:flex;flex-direction:column;gap:22px}
+.simu fieldset{border:0;margin:0;padding:0;display:flex;flex-direction:column;gap:10px;min-width:0}
+.simu legend,.simu .lbl{font-size:14px;font-weight:600;color:#0B1F2A;padding:0;margin-bottom:2px;display:flex;justify-content:space-between;gap:12px;width:100%}
+.simu .lbl output{color:#B34D00;font-weight:700;white-space:nowrap}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips label{position:relative}
+.chips input{position:absolute;opacity:0;inset:0;cursor:pointer}
+.chips span{display:inline-block;padding:9px 14px;border:1px solid #CBD5DD;border-radius:999px;font-size:14px;color:#3D4C59;background:#FFFFFF;transition:all .15s}
+.chips input:checked+span{background:#0B1F2A;border-color:#0B1F2A;color:#FFFFFF}
+.chips input:focus-visible+span{outline:2px solid #FF9A3D;outline-offset:2px}
+.simu input[type=range]{width:100%;accent-color:#FF9A3D}
+.simu input[type=number],.simu input[type=email],.simu input[type=text]{font:inherit;font-size:15px;padding:12px 14px;border:1px solid #CBD5DD;border-radius:8px;width:100%;box-sizing:border-box;color:#0B1F2A}
+.simu .hint{font-size:12px;color:#556270;margin:0}
+.simu-result{background:#0B1F2A;color:#FFFFFF;border-radius:14px;padding:32px;display:flex;flex-direction:column;gap:20px;position:relative;min-height:420px}
+.simu [hidden]{display:none!important}
+.simu-lock{display:flex;flex-direction:column;gap:14px}
+.simu-ghost{display:flex;flex-direction:column;gap:14px;filter:blur(3px);opacity:.55;pointer-events:none;user-select:none}
+.simu-ghost div{height:16px;border-radius:8px;background:linear-gradient(90deg,#FF9A3D,#FFB877)}
+.simu-btn{font:inherit;font-weight:700;font-size:15px;background:#FF9A3D;color:#0B1F2A;border:0;border-radius:8px;padding:14px 20px;cursor:pointer}
+.simu-btn:disabled{opacity:.6;cursor:wait}
+.simu-btn.secondaire{background:transparent;color:#FFFFFF;border:1px solid rgba(255,255,255,.35)}
+.simu-err{color:#FFB4A0;font-size:14px;margin:0;min-height:1em}
+.simu-row{display:grid;grid-template-columns:150px minmax(0,1fr);gap:6px 16px;align-items:center;padding:14px 0;border-top:1px solid rgba(255,255,255,.08)}
+.simu-row strong{font-size:15px}
+.simu-bar{height:22px;border-radius:6px;background:rgba(255,255,255,.06);position:relative;overflow:hidden}
+.simu-bar i{position:absolute;left:0;top:0;bottom:0;border-radius:6px;background:#7F92A3;width:0;transition:width .9s cubic-bezier(.2,.8,.2,1)}
+.simu-row.drone .simu-bar i{background:#FF9A3D}
+.simu-bar b{position:absolute;right:8px;top:50%;transform:translateY(-50%);font-size:12px;font-weight:700;color:#FFFFFF}
+.simu-meta{grid-column:2;font-size:13px;color:#C3CED8;line-height:1.5}
+.simu-meta ul{margin:4px 0 0;padding-left:18px}
+.simu-row.off strong{color:#7F92A3}
+.simu-row.off .simu-meta{color:#7F92A3}
+@media (max-width:860px){.simu{padding:64px 18px}.simu-grid{grid-template-columns:1fr}.simu-card,.simu-result{padding:24px 20px}.simu-row{grid-template-columns:1fr}.simu-meta{grid-column:1}}
+</style>
+<div class="simu">
+<div style="display:flex;flex-direction:column;gap:14px;max-width:760px">
+<p style="margin:0;font-size:13px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:#B34D00">Simulateur</p>
+<h2 style="margin:0;font-family:Montserrat,system-ui,sans-serif;font-weight:700;font-size:clamp(30px,3.4vw,44px);line-height:1.1;letter-spacing:-0.01em">Drone, hélicoptère, grue ou nacelle : lequel coûte le moins pour votre chantier ?</h2>
+<p style="margin:0;font-size:17px;line-height:1.6;color:#3D4C59">Décrivez votre levage en quelques clics. Nous comparons les quatre solutions en coût relatif, en durée et en contraintes sur le site.</p>
+</div>
+<form id="simu-form" class="simu-grid" novalidate>
+<div class="simu-card">
+<fieldset><legend>Type de chantier</legend>
+<div class="chips">
+<label><input type="radio" name="site" value="toiture" checked><span>Toiture ou terrasse</span></label>
+<label><input type="radio" name="site" value="montagne"><span>Montagne, zone sans route</span></label>
+<label><input type="radio" name="site" value="reseau"><span>Poteaux, lignes, conduites</span></label>
+<label><input type="radio" name="site" value="autre"><span>Autre site difficile</span></label>
+</div></fieldset>
+<fieldset><label class="lbl" for="simu-poids">Poids de la charge la plus lourde <output id="o-poids">90 kg</output></label>
+<input id="simu-poids" name="poids" type="range" min="5" max="500" step="5" value="90"></fieldset>
+<fieldset><label class="lbl" for="simu-nb">Nombre de charges à poser</label>
+<input id="simu-nb" name="nb" type="number" min="1" max="1000" value="4" inputmode="numeric"></fieldset>
+<fieldset><label class="lbl" for="simu-hauteur">Hauteur de pose <output id="o-hauteur">15 m</output></label>
+<input id="simu-hauteur" name="hauteur" type="range" min="0" max="60" step="1" value="15"></fieldset>
+<fieldset><label class="lbl" for="simu-distance">Distance entre la route la plus proche et le point de pose <output id="o-distance">40 m</output></label>
+<input id="simu-distance" name="distance" type="range" min="0" max="500" step="5" value="40"></fieldset>
+<fieldset><legend>Un camion peut-il venir au pied de la zone ?</legend>
+<div class="chips">
+<label><input type="radio" name="acces" value="oui"><span>Oui</span></label>
+<label><input type="radio" name="acces" value="difficile" checked><span>Difficilement</span></label>
+<label><input type="radio" name="acces" value="non"><span>Non</span></label>
+</div></fieldset>
+<fieldset><legend>Environnement</legend>
+<div class="chips">
+<label><input type="radio" name="zone" value="urbaine" checked><span>Zone habitée</span></label>
+<label><input type="radio" name="zone" value="isolee"><span>Zone isolée</span></label>
+</div></fieldset>
+</div>
+<div class="simu-result" aria-live="polite">
+<div id="simu-lock" class="simu-lock">
+<div class="simu-ghost" aria-hidden="true"><div style="width:42%"></div><div style="width:88%;background:#7F92A3"></div><div style="width:64%;background:#7F92A3"></div><div style="width:30%;background:#7F92A3"></div></div>
+<h3 style="margin:8px 0 0;font-family:Montserrat,system-ui,sans-serif;font-size:22px">Recevez votre comparaison</h3>
+<p style="margin:0;font-size:15px;line-height:1.55;color:#C3CED8">Indiquez votre e-mail professionnel : le résultat s'affiche tout de suite ici et un chargé d'affaires peut vous rappeler pour affiner l'étude.</p>
+<input type="email" name="e-mail" autocomplete="email" placeholder="vous@entreprise.fr" required aria-label="E-mail professionnel">
+<input type="text" name="societe" autocomplete="organization" placeholder="Société (facultatif)" aria-label="Société">
+<p style="position:absolute;left:-9999px" aria-hidden="true"><label>Ne pas remplir : <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
+<button class="simu-btn" type="submit">Voir la comparaison</button>
+<p class="simu-err" id="simu-err"></p>
+<p class="hint" style="color:#7F92A3">Vos réponses et votre e-mail sont envoyés à Vectora pour vous recontacter au sujet de ce projet, et à rien d'autre. <a href="/confidentialite" style="color:#C3CED8">Confidentialité</a></p>
+</div>
+<div id="simu-out" hidden>
+<p id="simu-resume" style="margin:0;font-size:18px;font-weight:600;line-height:1.45"></p>
+<div id="simu-rows"></div>
+<p class="hint" style="color:#7F92A3;margin-top:6px">Estimation indicative, en coût relatif (le drone sert de référence), fondée sur des prix moyens du marché. Chaque chantier fait l'objet d'une étude avant devis.</p>
+<div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:8px">
+<a href="#demande" id="simu-etude" class="simu-btn" style="text-decoration:none">Demander une étude avec ce scénario</a>
+<button type="submit" class="simu-btn secondaire">Recalculer</button>
+</div>
+</div>
+</div>
+</form>
+</div>
+<script>
+(function(){
+var f=document.getElementById('simu-form');if(!f)return;
+var fmt={poids:function(v){return v+' kg'},hauteur:function(v){return v+' m'},distance:function(v){return v+' m'}};
+['poids','hauteur','distance'].forEach(function(k){var i=f.elements[k],o=document.getElementById('o-'+k);var u=function(){o.textContent=fmt[k](i.value)};i.addEventListener('input',u);u()});
+var lock=document.getElementById('simu-lock'),out=document.getElementById('simu-out'),err=document.getElementById('simu-err');
+function txt(t){return document.createTextNode(t)}
+function el(tag,cls){var e=document.createElement(tag);if(cls)e.className=cls;return e}
+function render(d){
+document.getElementById('simu-resume').textContent=d.resume;
+var rows=document.getElementById('simu-rows');rows.textContent='';
+var max=100;d.ordre.forEach(function(k){var r=d.resultats[k];if(r.possible&&r.indice>max)max=r.indice});
+d.ordre.forEach(function(k){var r=d.resultats[k];var row=el('div','simu-row'+(k==='dakota'?' drone':'')+(r.possible?'':' off'));
+var n=el('strong');n.appendChild(txt(r.nom));row.appendChild(n);
+var bar=el('div','simu-bar');var fill=el('i');var lab=el('b');
+if(r.possible){lab.textContent=(k==='dakota'&&d.resultats.dakota.possible)?'Référence':('× '+(r.indice/100).toFixed(1).replace('.',','));if(!d.resultats.dakota.possible&&r.indice===100)lab.textContent='Moins cher';bar.appendChild(fill);setTimeout(function(){fill.style.width=Math.max(4,r.indice/max*100)+'%'},60)}else{lab.textContent='Non adapté'}
+bar.appendChild(lab);row.appendChild(bar);
+var m=el('div','simu-meta');
+if(r.possible){m.appendChild(txt('Durée estimée : '+r.duree));var ul=el('ul');r.points.forEach(function(p){var li=el('li');li.textContent=p;ul.appendChild(li)});m.appendChild(ul)}else{m.textContent=r.raison.charAt(0).toUpperCase()+r.raison.slice(1)+'.'}
+row.appendChild(m);rows.appendChild(row)});
+lock.hidden=true;out.hidden=false;
+var demande=document.querySelector('form[name="lift-demande-d-etude-de-levage"]');
+document.getElementById('simu-etude').onclick=function(){if(!demande)return;var g=function(n){return demande.elements[n]};var lab=function(name){var c=f.querySelector('input[name="'+name+'"]:checked');return c?c.nextElementSibling.textContent:''};
+if(g('poids-de-la-charge'))g('poids-de-la-charge').value=f.elements.poids.value;
+if(g('distance-et-denivele'))g('distance-et-denivele').value=f.elements.distance.value+' m depuis la route, pose à '+f.elements.hauteur.value+' m de haut';
+if(g('acces-au-site'))g('acces-au-site').value=lab('site')+' — '+f.elements.nb.value+' charge(s) — camion au pied : '+lab('acces')+' — '+lab('zone');
+if(g('e-mail-professionnel')&&!g('e-mail-professionnel').value)g('e-mail-professionnel').value=f.elements['e-mail'].value;
+if(g('societe')&&!g('societe').value)g('societe').value=f.elements.societe.value};
+}
+f.addEventListener('submit',function(e){e.preventDefault();err.textContent='';
+var mail=f.elements['e-mail'].value.trim();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)){err.textContent='Indiquez une adresse e-mail valide.';f.elements['e-mail'].focus();return}
+var btns=f.querySelectorAll('button[type=submit]');btns.forEach(function(b){b.disabled=true});
+var body=new URLSearchParams(new FormData(f)).toString();
+fetch('/api/simulateur-lift',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:body}).then(function(r){return r.json().then(function(j){return{ok:r.ok,j:j}})}).then(function(x){if(!x.ok)throw new Error(x.j.erreur||'Erreur');render(x.j);if(window.innerWidth<860)document.getElementById('simu-out').scrollIntoView({behavior:'smooth',block:'start'})}).catch(function(e2){lock.hidden=false;out.hidden=true;err.textContent=e2.message&&e2.message!=='Failed to fetch'?e2.message:'Le calcul n’a pas abouti. Réessayez dans un instant.'}).finally(function(){btns.forEach(function(b){b.disabled=false})})});
+})();
+</script>
+</section>
 <section id="demande" style="background: #0B1F2A; color: #FFFFFF;">
 <div style="max-width: 1200px; margin: 0 auto; padding: 96px 24px; display: flex; flex-wrap: wrap; gap: 56px; align-items: flex-start;">
 <div style="flex: 1 1 380px; min-width: 0; display: flex; flex-direction: column; gap: 22px;">
