@@ -99,17 +99,61 @@ button,input,select,textarea,a{font-family:inherit}
 <p style="margin: 0; font-size: 13px; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; color: #B34D00;">Nos machines</p>
 <h2 style="margin: 0; font-family: Montserrat, system-ui, sans-serif; font-weight: 700; font-size: clamp(30px, 3.4vw, 44px); line-height: 1.1; letter-spacing: -0.01em;">Un drone de levage lourd</h2>
 </div>
-<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 24px;">
-<article style="background: #FFFFFF; border-radius: 12px; overflow: hidden; display: flex; flex-direction: column;">
-<div style="height: 240px; background: #11293A; overflow: hidden;"><img src="/assets/lift-dakota-sol.jpg" alt="Le drone de levage Dakota posé au sol" style="width: 100%; height: 100%; object-fit: cover; object-position: center; display: block;"></div>
-<div style="padding: 28px; display: flex; flex-direction: column; gap: 12px;">
-<span style="align-self: flex-start; background: #0B1F2A; color: #FFFFFF; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; padding: 6px 10px; border-radius: 4px;">Charges lourdes</span>
-<h3 style="margin: 0; font-family: Montserrat, system-ui, sans-serif; font-size: 26px;">DTA Dakota</h3>
-<p style="margin: 0; font-size: 15px; line-height: 1.55; color: #3D4C59;">Octocoptère électrique de 3,9 m. Jusqu'à 140 kg selon essais, élingue d'environ 20 m. Poteaux, conduites, matériaux en montagne.</p>
+<style>
+.dakota{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);background:#0B1F2A;border-radius:14px;overflow:hidden;color:#FFFFFF}
+.dakota-3d{position:relative;min-height:480px;background:radial-gradient(circle at 50% 45%,#1C3A4F 0%,#11293A 45%,#0B1F2A 100%);cursor:grab;touch-action:pan-y}
+.dakota-3d:active{cursor:grabbing}
+.dakota-3d canvas{position:absolute;inset:0;display:block}
+.dakota-3d .d3-fallback{display:none;position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.dakota-3d.no-webgl .d3-fallback{display:block}
+.dakota-3d.no-webgl .d3-label,.dakota-3d.no-webgl .d3-hint{display:none}
+.d3-label{position:absolute;left:0;top:0;pointer-events:none;opacity:0;transition:opacity .6s ease .4s;white-space:nowrap}
+.is-ready .d3-label{opacity:1}
+.d3-label span{display:inline-block;transform:translate(14px,-50%);background:rgba(11,31,42,.82);border:1px solid rgba(255,154,61,.55);color:#FFFFFF;font-size:12px;font-weight:600;letter-spacing:.02em;padding:5px 9px;border-radius:6px}
+.d3-label::before{content:"";position:absolute;left:-4px;top:-4px;width:8px;height:8px;border-radius:50%;background:#FF9A3D;box-shadow:0 0 0 4px rgba(255,154,61,.25)}
+.d3-hint{position:absolute;left:20px;bottom:18px;font-size:12px;color:#C3CED8;display:flex;align-items:center;gap:8px;transition:opacity .4s}
+.is-touched .d3-hint{opacity:0}
+.d3-note{position:absolute;right:20px;bottom:18px;font-size:11px;color:#7F92A3}
+.dakota-fiche{padding:40px 36px;display:flex;flex-direction:column;gap:16px;justify-content:center}
+.dakota-fiche p{margin:0;font-size:15px;line-height:1.6;color:#C3CED8}
+.dakota-stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:6px}
+.dakota-stats div{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:2px}
+.dakota-stats strong{font-size:26px;font-weight:700;color:#FF9A3D;line-height:1.1}
+.dakota-stats span{font-size:13px;color:#C3CED8}
+.dakota-video{position:relative;border-radius:14px;overflow:hidden;background:#0B1F2A;aspect-ratio:16/9;max-height:620px;width:100%}
+.dakota-video video{width:100%;height:100%;object-fit:cover;display:block}
+.dakota-video figcaption{position:absolute;left:0;right:0;bottom:0;padding:48px 28px 22px;background:linear-gradient(transparent,rgba(11,31,42,.85));color:#FFFFFF;font-size:15px;font-weight:600;display:flex;justify-content:space-between;gap:16px;align-items:flex-end;pointer-events:none}
+.dakota-video figcaption span{font-weight:400;font-size:13px;color:#C3CED8}
+@media (max-width:860px){.dakota{grid-template-columns:1fr}.dakota-3d{min-height:380px}.dakota-fiche{padding:28px 22px}.d3-note{display:none}.d3-label{display:none}.dakota-video{aspect-ratio:auto}.dakota-video video{aspect-ratio:16/9;height:auto}.dakota-video figcaption{position:static;background:#0B1F2A;flex-direction:column;align-items:flex-start;gap:4px;padding:14px 18px 16px}}
+</style>
+<div class="dakota">
+<div id="dakota-3d" class="dakota-3d" role="img" aria-label="Modèle 3D interactif du drone de levage Dakota : quatre bras, huit hélices, une élingue avec crochet">
+<img class="d3-fallback" src="/assets/lift-dakota-sol.jpg" alt="">
+<div class="d3-label" data-anchor="1.17,1.55,1.17"><span>8 moteurs électriques</span></div>
+<div class="d3-label" data-anchor="0,-0.85,0"><span>Élingue d'environ 20 m</span></div>
+<p class="d3-hint" style="margin:0"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FF9A3D" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15.5-6.2M21 12a9 9 0 0 1-15.5 6.2"/><path d="M18 2v4h-4M6 22v-4h4"/></svg>Faites glisser pour le faire tourner</p>
+<p class="d3-note" style="margin:0">Modèle 3D simplifié, à titre d'illustration</p>
 </div>
-</article>
-
+<div class="dakota-fiche">
+<span style="align-self: flex-start; background: #FF9A3D; color: #0B1F2A; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; padding: 6px 10px; border-radius: 4px;">Charges lourdes</span>
+<h3 style="margin: 0; font-family: Montserrat, system-ui, sans-serif; font-size: 32px; color: #FFFFFF;">DTA Dakota</h3>
+<p>Octocoptère électrique conçu pour le levage. Il pose des charges là où une grue, une nacelle ou un hélicoptère ne passent pas : groupes de clim sur les toits, poteaux et matériaux en montagne.</p>
+<div class="dakota-stats">
+<div><strong>140 kg</strong><span>de charge, selon essais</span></div>
+<div><strong>3,9 m</strong><span>d'envergure</span></div>
+<div><strong>≈ 20 m</strong><span>d'élingue sous le drone</span></div>
+<div><strong>8</strong><span>moteurs électriques</span></div>
 </div>
+</div>
+</div>
+<figure class="dakota-video" style="margin: 0;">
+<video id="dakota-video" muted loop playsinline preload="none" poster="/assets/lift-dakota-vol-poster.jpg" aria-label="Vidéo : le Dakota décolle, soulève un poteau de plusieurs mètres, le transporte puis le repose au sol"><source src="/assets/lift-dakota-vol.mp4" type="video/mp4"></video>
+<figcaption>Essai de levage : décollage, prise du poteau, transport et pose<span>Séquence accélérée</span></figcaption>
+</figure>
+<script>
+(function(){var el=document.getElementById('dakota-3d');if(!el)return;var go=function(){var s=document.createElement('script');s.type='module';s.src='/assets/js/dakota-3d.js';document.head.appendChild(s)};if(!('IntersectionObserver' in window)){go();return}var io=new IntersectionObserver(function(e){if(e[0].isIntersecting){io.disconnect();go()}},{rootMargin:'400px'});io.observe(el)})();
+(function(){var v=document.getElementById('dakota-video');if(!v||!('IntersectionObserver' in window))return;if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){v.controls=true;return}new IntersectionObserver(function(e){if(e[0].isIntersecting){v.play().catch(function(){v.controls=true})}else{v.pause()}},{threshold:0.35}).observe(v)})();
+</script>
 </div>
 </section>
 
