@@ -19,6 +19,9 @@ const CSS = `
 .dsv-tab[aria-pressed=true]{background:#FF9A3D;border-color:#FF9A3D;color:#0B1F2A}
 .dsv-actions{display:flex;gap:8px;align-items:center}
 .dsv-auto,.dsv-full{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:8px;padding:8px 12px;font-size:13px;font-weight:600;text-decoration:none;display:inline-flex;gap:6px;align-items:center}
+.dsv-dn{display:inline-flex;border:1px solid rgba(255,255,255,.3);border-radius:8px;overflow:hidden}
+.dsv-dn button{background:transparent;color:#C3CED8;border:0;padding:8px 11px;font-size:13px;font-weight:600}
+.dsv-dn button[aria-pressed=true]{background:#FF9A3D;color:#0B1F2A}
 .dsv-auto[aria-pressed=true]{background:rgba(255,154,61,.15);border-color:#FF9A3D;color:#FF9A3D}
 .dsv-stage{position:relative;height:620px;cursor:grab;touch-action:pan-y}
 .dsv-stage:active{cursor:grabbing}
@@ -68,6 +71,7 @@ const CSS = `
  .dsv-tabs{flex-wrap:nowrap;overflow-x:auto;width:100%;scrollbar-width:none}
  .dsv-tab{padding:7px 11px;font-size:12px;white-space:nowrap}
  .dsv-auto,.dsv-full{padding:6px 10px;font-size:12px}
+ .dsv-dn button{padding:6px 9px;font-size:12px}
  .dsv-pip-head{font-size:9px;padding:4px 6px}
  .dsv-pip-foot{display:none!important}
  .dsv-step{padding:16px 14px 14px}
@@ -292,9 +296,21 @@ function buildWorld(scene) {
   W.intruder = human;
 
   // ---- feu
-  W.fireCore = add(new T.SphereGeometry(0.35, 12, 10), 0xff6a00, V(28.4, 0.9, 1.4), 1, { emissive: 0xff5a00, emissiveIntensity: 2 }); W.fireCore.visible = false; W.fireCore.castShadow = false;
+  W.fireCore = put(scene, new T.SphereGeometry(0.45, 12, 10), new T.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }), V(28.4, 0.9, 1.4), 1, false); W.fireCore.visible = false;
+  // flammes : langues de feu coniques + sprites en goutte, animées
+  const flameTex = canvasTex((g, w, h) => { const r = g.createRadialGradient(w / 2, h * 0.72, 2, w / 2, h * 0.6, w * 0.5); r.addColorStop(0, 'rgba(255,250,210,1)'); r.addColorStop(0.25, 'rgba(255,200,80,.95)'); r.addColorStop(0.55, 'rgba(255,110,20,.75)'); r.addColorStop(1, 'rgba(200,40,0,0)'); g.fillStyle = r; g.beginPath(); g.moveTo(w / 2, 0); g.bezierCurveTo(w * 0.92, h * 0.45, w * 0.95, h * 0.95, w / 2, h); g.bezierCurveTo(w * 0.05, h * 0.95, w * 0.08, h * 0.45, w / 2, 0); g.fill(); }, 64, 128);
+  W.flames = new T.Group(); W.flames.position.set(28.4, 0.75, 1.4); W.flames.visible = false; W.flames.userData.skipThermal = true; scene.add(W.flames);
+  for (let i = 0; i < 9; i++) {
+    const f = new T.Sprite(new T.SpriteMaterial({ map: flameTex, blending: T.AdditiveBlending, depthWrite: false, transparent: true }));
+    const a = i * 2.4, r = i === 0 ? 0 : 0.25 + (i % 3) * 0.18;
+    f.userData = { x: Math.cos(a) * r, z: Math.sin(a) * r, h: 1.6 - r * 1.2, ph: i * 1.7, skipThermal: true };
+    W.flames.add(f);
+  }
+  const embTex = glowTex('255,170,60');
+  W.embers = [];
+  for (let i = 0; i < 14; i++) { const e = new T.Sprite(new T.SpriteMaterial({ map: embTex, blending: T.AdditiveBlending, depthWrite: false, transparent: true })); e.userData = { t: i / 14, x: (Math.random() - 0.5) * 0.8, skipThermal: true }; e.scale.set(0.18, 0.18, 1); W.flames.add(e); W.embers.push(e); }
   W.fireGlow = new T.Sprite(new T.SpriteMaterial({ map: glowTex('255,120,30'), blending: T.AdditiveBlending, depthWrite: false, transparent: true }));
-  W.fireGlow.position.set(28.4, 1.2, 1.4); W.fireGlow.scale.set(5, 5, 1); W.fireGlow.visible = false; scene.add(W.fireGlow);
+  W.fireGlow.position.set(28.4, 1.4, 1.4); W.fireGlow.scale.set(5, 5, 1); W.fireGlow.visible = false; scene.add(W.fireGlow);
   W.fireLight = new T.PointLight(0xff7a20, 0, 18, 1.5); W.fireLight.position.set(28.4, 2, 1.4); scene.add(W.fireLight);
   const smokeTex = glowTex('150,155,160');
   W.smoke = [];
@@ -374,7 +390,7 @@ export function mount(root, opts = {}) {
   root.classList.add('dsv');
   root.innerHTML = `
   <div class="dsv-top"><div class="dsv-tabs" role="tablist" aria-label="Scénarios"></div>
-  <div class="dsv-actions"><button class="dsv-auto" type="button" aria-pressed="false">▶ Lecture automatique</button>${opts.full ? '<a class="dsv-full" href="/surveillance">✕ Quitter</a>' : '<a class="dsv-full" href="/surveillance-demo">⛶ Plein écran</a>'}</div></div>
+  <div class="dsv-actions"><div class="dsv-dn" role="group" aria-label="Ambiance"><button type="button" data-dn="jour">☀ Jour</button><button type="button" data-dn="nuit">☾ Nuit</button></div><button class="dsv-auto" type="button" aria-pressed="false">▶ Lecture automatique</button>${opts.full ? '<a class="dsv-full" href="/surveillance">✕ Quitter</a>' : '<a class="dsv-full" href="/surveillance-demo">⛶ Plein écran</a>'}</div></div>
   <div class="dsv-stage" aria-label="Démonstration 3D d'une intervention de surveillance par drone">
     <div class="dsv-badge"></div>
     <div class="dsv-pip"><div class="dsv-pip-head"><span class="dsv-pip-name">Caméra du drone</span><span class="dsv-live">EN DIRECT</span></div><div class="dsv-pip-foot"><span>Poste de télésurveillance</span><b>Appeler le site</b></div></div>
@@ -443,6 +459,8 @@ export function mount(root, opts = {}) {
   }
   function ring(color, pos) { for (const k in W.rings) W.rings[k].visible = false; if (color) { W.rings[color].visible = true; W.rings[color].position.set(pos[0], 0.08, pos[1]); } }
   function battery(instant) { tween(2.2, k => { W.dockLight.material.emissiveIntensity = k < 1 ? 2 * Math.abs(Math.sin(k * 9)) : 0; }, instant); }
+  let forced = null; const syncDN = n => root.querySelectorAll('.dsv-dn button').forEach(b => b.setAttribute('aria-pressed', (b.dataset.dn === 'nuit') === !!n ? 'true' : 'false'));
+  root.querySelectorAll('.dsv-dn button').forEach(b => (b.onclick = () => { forced = b.dataset.dn === 'nuit'; setNight(forced, false); syncDN(forced); show(); }));
   let pipTarget = V(0, 0, 0), alarm = null, wind = 0, checksDone = 0, deter = 0;
 
   function reset(sc) {
@@ -454,7 +472,8 @@ export function mount(root, opts = {}) {
     W.access.visible = false; alarm = null; wind = 0; deter = 0; W.wicket.rotation.y = 0;
     W.gateSensor.material.emissiveIntensity = 0; W.techSensor.material.emissiveIntensity = 0; W.dockLight.material.emissiveIntensity = 0;
     W.cars.forEach(c => (c.userData.heat = 0.1));
-    setNight(sc.nuit, true);
+    setNight(forced === null ? sc.nuit : forced, true);
+    syncDN(forced === null ? sc.nuit : forced);
   }
 
   // actions par étape : (i = index de l'étape, instant = rattrapage sans animation)
@@ -490,7 +509,7 @@ export function mount(root, opts = {}) {
       },
       (ins) => { W.cars[2].userData.heat = 0.75; fly([[-19, 12, 9]], 2.5, ins); pipTarget = W.cars[2].parent.position; ring('green', [-19, 11]); },
       (ins) => { ring(null); fly([[-6, 14, 2], [8.2, 12, -9.5], [8.2, 8.58, -9.5]], 4.5, ins); afterLand(ins); },
-      (ins) => { setNight(false, ins); W.patrolLine.visible = false; W.checks.forEach(c => (c.visible = false)); },
+      (ins) => { setNight(false, ins); syncDN(false); W.patrolLine.visible = false; W.checks.forEach(c => (c.visible = false)); },
     ],
     technique: [
       () => { alarm = W.techSensor; },
@@ -523,7 +542,7 @@ export function mount(root, opts = {}) {
     $('.dsv-dots').innerHTML = sc.steps.map((_, i) => `<i class="${i <= step ? 'on' : ''}"></i>`).join('');
     $('.dsv-prev').disabled = step === 0 && si === 0;
     $('.dsv-next').textContent = step < sc.steps.length - 1 ? 'Suivant →' : (si < SCENARIOS.length - 1 ? 'Scénario suivant →' : 'Recommencer ↺');
-    const badge = $('.dsv-badge'); badge.textContent = st.badge || ''; badge.style.display = st.badge ? '' : 'none';
+    const badge = $('.dsv-badge'), mismatch = forced !== null && forced !== sc.nuit && /\d\d:\d\d/.test(st.badge || ''); badge.textContent = st.badge || ''; badge.style.display = st.badge && !mismatch ? '' : 'none';
     pipEl.classList.toggle('on', !!st.pip); pipEl.classList.toggle('poste', !!st.poste);
     $('.dsv-pip-name').textContent = st.pip === 'thermal' ? 'Caméra du drone · thermique' : 'Caméra du drone';
     phoneEl.classList.toggle('on', !!st.phone);
@@ -592,7 +611,12 @@ export function mount(root, opts = {}) {
       W.legs[0].rotation.x = a; W.legs[1].rotation.x = -a; W.arms[0].rotation.x = -a * 0.8; W.arms[1].rotation.x = a * 0.8;
       W.lastHuman = pos.clone();
     }
-    if (W.fireGlow.visible) { const f = 4.6 + Math.sin(now / 90) * 0.5 + Math.sin(now / 37) * 0.3; W.fireGlow.scale.set(f, f, 1); W.fireLight.intensity = 22 + Math.sin(now / 70) * 6; }
+    W.flames.visible = W.fireGlow.visible;
+    if (W.fireGlow.visible) {
+      const f = 4.6 + Math.sin(now / 90) * 0.5 + Math.sin(now / 37) * 0.3; W.fireGlow.scale.set(f, f, 1); W.fireLight.intensity = 22 + Math.sin(now / 70) * 6;
+      W.flames.children.forEach(c => { const u = c.userData; if (u.h) { const fl = 0.8 + 0.25 * Math.sin(now / 70 + u.ph) + 0.12 * Math.sin(now / 23 + u.ph * 2); c.scale.set(1.25 * u.h * (0.9 + 0.1 * Math.sin(now / 50 + u.ph)), 2.7 * u.h * fl, 1); c.position.set(u.x * 1.4 + Math.sin(now / 160 + u.ph) * 0.07, 1.3 * u.h * fl, u.z * 1.4); } });
+      W.embers.forEach(e => { const u = e.userData; u.t = (u.t + dt * 0.6) % 1; e.position.set(u.x + Math.sin(u.t * 12 + u.x * 9) * 0.25, 0.4 + u.t * 4, Math.cos(u.t * 9) * 0.2); e.material.opacity = 1 - u.t; });
+    }
     W.smoke.forEach(s => { if (!W.smokeOn) { s.visible = false; return; } s.visible = true; s.userData.t = (s.userData.t + dt * 0.12) % 1; const t = s.userData.t; s.position.set(28.4 + t * 2.2 + Math.sin(t * 9 + s.id) * 0.4, 1.2 + t * 11, 1.4 - t * 1.2); const sc = 1.2 + t * 4.5; s.scale.set(sc, sc, 1); s.material.opacity = 0.45 * (1 - t) * Math.min(1, t * 6); });
     controls.update();
     renderer.setScissorTest(false); renderer.setViewport(0, 0, Wd, Hd);
