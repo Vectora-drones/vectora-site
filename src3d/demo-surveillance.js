@@ -299,6 +299,8 @@ function buildWorld(scene) {
   W.fireCore = put(scene, new T.SphereGeometry(0.45, 12, 10), new T.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }), V(28.4, 0.9, 1.4), 1, false); W.fireCore.visible = false;
   // flammes : langues de feu coniques + sprites en goutte, animées
   const flameTex = canvasTex((g, w, h) => { const r = g.createRadialGradient(w / 2, h * 0.72, 2, w / 2, h * 0.6, w * 0.5); r.addColorStop(0, 'rgba(255,250,210,1)'); r.addColorStop(0.25, 'rgba(255,200,80,.95)'); r.addColorStop(0.55, 'rgba(255,110,20,.75)'); r.addColorStop(1, 'rgba(200,40,0,0)'); g.fillStyle = r; g.beginPath(); g.moveTo(w / 2, 0); g.bezierCurveTo(w * 0.92, h * 0.45, w * 0.95, h * 0.95, w / 2, h); g.bezierCurveTo(w * 0.05, h * 0.95, w * 0.08, h * 0.45, w / 2, 0); g.fill(); }, 64, 128);
+  W.hotspot = new T.Sprite(new T.SpriteMaterial({ map: glowTex('255,110,20'), blending: T.AdditiveBlending, depthWrite: false, transparent: true }));
+  W.hotspot.material.depthTest = false; W.hotspot.renderOrder = 4; W.hotspot.position.set(28.4, 1.2, 1.4); W.hotspot.visible = false; W.hotspot.userData.skipThermal = true; scene.add(W.hotspot);
   W.flames = new T.Group(); W.flames.position.set(28.4, 0.75, 1.4); W.flames.visible = false; W.flames.userData.skipThermal = true; scene.add(W.flames);
   for (let i = 0; i < 9; i++) {
     const f = new T.Sprite(new T.SpriteMaterial({ map: flameTex, blending: T.AdditiveBlending, depthWrite: false, transparent: true }));
@@ -318,7 +320,7 @@ function buildWorld(scene) {
   W.smokeOn = 0;
   // ---- anneaux d'alerte
   W.rings = {};
-  for (const [k, col] of [['red', C.red], ['green', C.green]]) {
+  for (const [k, col] of [['red', C.red], ['green', C.green], ['orange', C.orange]]) {
     const r = new T.Mesh(new T.RingGeometry(2.2, 2.7, 48), new T.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.9, side: T.DoubleSide, depthWrite: false }));
     r.rotation.x = -Math.PI / 2; r.visible = false; r.userData.skipThermal = true; scene.add(r); W.rings[k] = r;
   }
@@ -491,7 +493,7 @@ export function mount(root, opts = {}) {
     ],
     feu: [
       (ins) => { W.drone.position.set(27.7, 14, -14); W.flying = true; dock(true, true); fly([[27.7, 14, -6], [27.7, 14, -1]], 5, ins); },
-      (ins) => { W.fireCore.visible = true; W.fireLight.intensity = 0; pipTarget = W.fireCore.position; fly([[27.7, 13, 0]], 2, ins); },
+      (ins) => { W.fireCore.visible = true; W.fireLight.intensity = 0; ring('orange', [28.4, 1.4]); pipTarget = W.fireCore.position; fly([[27.7, 13, 0]], 2, ins); },
       (ins) => { fly([[27, 9, 3], [26.5, 7, 4.5]], 3, ins); },
       (ins) => { W.fireGlow.visible = true; W.fireLight.intensity = 25; W.smokeOn = 1; ring('red', [28.4, 1.4]); },
       () => {},
@@ -612,6 +614,8 @@ export function mount(root, opts = {}) {
       W.lastHuman = pos.clone();
     }
     W.flames.visible = W.fireGlow.visible;
+    W.hotspot.visible = W.fireCore.visible && !W.fireGlow.visible;
+    if (W.hotspot.visible) { const h = 2.6 + 0.6 * Math.sin(now / 180) + 0.25 * Math.sin(now / 47); W.hotspot.scale.set(h, h, 1); W.hotspot.material.opacity = 0.85 + 0.15 * Math.sin(now / 130); W.fireLight.intensity = 7 + 2 * Math.sin(now / 150); }
     if (W.fireGlow.visible) {
       const f = 4.6 + Math.sin(now / 90) * 0.5 + Math.sin(now / 37) * 0.3; W.fireGlow.scale.set(f, f, 1); W.fireLight.intensity = 22 + Math.sin(now / 70) * 6;
       W.flames.children.forEach(c => { const u = c.userData; if (u.h) { const fl = 0.8 + 0.25 * Math.sin(now / 70 + u.ph) + 0.12 * Math.sin(now / 23 + u.ph * 2); c.scale.set(1.25 * u.h * (0.9 + 0.1 * Math.sin(now / 50 + u.ph)), 2.7 * u.h * fl, 1); c.position.set(u.x * 1.4 + Math.sin(now / 160 + u.ph) * 0.07, 1.3 * u.h * fl, u.z * 1.4); } });
