@@ -281,7 +281,7 @@ button,input,select,textarea,a{font-family:inherit}
 <div id="simu-lock" class="simu-lock">
 <div class="simu-ghost" aria-hidden="true"><div style="width:42%"></div><div style="width:88%;background:#7F92A3"></div><div style="width:64%;background:#7F92A3"></div><div style="width:30%;background:#7F92A3"></div></div>
 <h3 style="margin:8px 0 0;font-family:Montserrat,system-ui,sans-serif;font-size:22px">Recevez votre comparaison</h3>
-<p style="margin:0;font-size:15px;line-height:1.55;color:#C3CED8">Indiquez votre e-mail professionnel : le résultat s'affiche tout de suite ici et un chargé d'affaires peut vous rappeler pour affiner l'étude.</p>
+<p style="margin:0;font-size:15px;line-height:1.55;color:#C3CED8">Indiquez votre e-mail professionnel : le résultat s'affiche tout de suite ici, vous le recevez aussi par e-mail, et un chargé d'affaires peut vous rappeler pour affiner l'étude.</p>
 <input type="email" name="e-mail" autocomplete="email" placeholder="vous@entreprise.fr" required aria-label="E-mail professionnel">
 <input type="text" name="societe" autocomplete="organization" placeholder="Société (facultatif)" aria-label="Société">
 <p style="position:absolute;left:-9999px" aria-hidden="true"><label>Ne pas remplir : <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
@@ -310,7 +310,7 @@ var lock=document.getElementById('simu-lock'),out=document.getElementById('simu-
 function txt(t){return document.createTextNode(t)}
 function el(tag,cls){var e=document.createElement(tag);if(cls)e.className=cls;return e}
 function render(d){
-document.getElementById('simu-resume').textContent=d.resume;
+document.getElementById('simu-resume').textContent=d.resume+(d.email_envoye?' Nous vous avons aussi envoyé ce résultat par e-mail.':'');
 var rows=document.getElementById('simu-rows');rows.textContent='';
 var max=100;d.ordre.forEach(function(k){var r=d.resultats[k];if(r.possible&&r.indice>max)max=r.indice});
 d.ordre.forEach(function(k){var r=d.resultats[k];var row=el('div','simu-row'+(k==='dakota'?' drone':'')+(r.possible?'':' off'));
