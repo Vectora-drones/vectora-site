@@ -25,6 +25,7 @@
 <link rel="manifest" href="/site.webmanifest">
 <meta name="theme-color" content="#0B1F2A">
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&amp;display=swap">
 <style>
 body{margin:0;background:#FFFFFF;font-family:Montserrat,system-ui,sans-serif;color:#0B1F2A}
@@ -35,16 +36,19 @@ a{color:#0B1F2A}a:hover{color:#C25800}
 .hero-contenu{position:relative;box-sizing:border-box;width:100%;max-width:1200px;margin:0 auto;padding:120px 24px;display:flex;flex-direction:column;gap:28px}
 .hero-sur{margin:0;font-size:13px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:#FF9A3D}
 .hero-titre{margin:0;font-weight:700;font-size:clamp(44px,6vw,84px);line-height:1.02;letter-spacing:-.02em}
-.hero-titre span{display:block;opacity:0;transform:translateY(24px);animation:hero-mot .8s cubic-bezier(.2,.7,.2,1) forwards}
+.hero-titre span{display:block;opacity:0;transform:translate3d(0,24px,0)}
+.pret .hero-titre span{animation:hero-mot .8s cubic-bezier(.2,.7,.2,1) forwards;will-change:opacity,transform}
 .hero-titre span:nth-child(1){animation-delay:.2s}
 .hero-titre span:nth-child(2){animation-delay:.9s}
 .hero-titre span:nth-child(3){animation-delay:1.6s;color:#FF9A3D}
-.hero-texte{margin:0;font-size:19px;line-height:1.55;color:#D5DEE6;max-width:620px;opacity:0;animation:hero-mot .8s ease 2.3s forwards}
-@keyframes hero-mot{to{opacity:1;transform:none}}
+.hero-texte{margin:0;font-size:19px;line-height:1.55;color:#D5DEE6;max-width:620px;opacity:0}
+.pret .hero-texte{animation:hero-mot .8s ease 2.3s forwards}
+@keyframes hero-mot{to{opacity:1;transform:translate3d(0,0,0)}}
 @media (max-width:640px){.hero-contenu{padding:88px 20px}.hero-voile{background:rgba(11,31,42,.78)}}
-@media (prefers-reduced-motion:reduce){.hero-titre span,.hero-texte{animation:none;opacity:1;transform:none}.hero-video{display:none}.hero-groupe{background:#0B1F2A url(/assets/hero-groupe-poster.jpg) center/cover}}
+@media (prefers-reduced-motion:reduce){.hero-titre span,.hero-texte{animation:none;opacity:1;transform:none}.hero-video{display:none}.hero-groupe{background:#0B1F2A url(/assets/hero-groupe-poster.jpg?v=2) center/cover}}
 button,input,select,textarea,a{font-family:inherit}
 </style>
+<script>(function(){var h=document.documentElement,ok=false,go=function(){if(!ok){ok=true;h.classList.add("pret")}};if(document.fonts&&document.fonts.ready){document.fonts.ready.then(go);setTimeout(go,1500)}else{go()}})();</script>
 </head>
 <body>
 <div style="width: 100%; font-family: Montserrat, system-ui, sans-serif; color: #0B1F2A; background: #FFFFFF;">
@@ -63,8 +67,8 @@ button,input,select,textarea,a{font-family:inherit}
 </header>
 
 <section class="hero-groupe" aria-label="Présentation de Vectora">
-<video class="hero-video" autoplay muted loop playsinline preload="metadata" poster="/assets/hero-groupe-poster.jpg" aria-hidden="true">
-<source src="/assets/hero-groupe.mp4" type="video/mp4">
+<video class="hero-video" autoplay muted loop playsinline preload="metadata" poster="/assets/hero-groupe-poster.jpg?v=2" aria-hidden="true">
+<source src="/assets/hero-groupe.mp4?v=2" type="video/mp4">
 </video>
 <div class="hero-voile" aria-hidden="true"></div>
 <div class="hero-contenu">
