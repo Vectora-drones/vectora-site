@@ -3,18 +3,6 @@
 	email contact@vectora-drones.fr
 }
 
-# Diagnostic temporaire (à retirer une fois le HTTPS en place) :
-# http://vectora-drones.fr/diag.txt ; tout le reste part en HTTPS.
-http://vectora-drones.fr {
-	handle /diag.txt {
-		root * /srv/diag
-		file_server
-	}
-	handle {
-		redir https://vectora-drones.fr{uri} permanent
-	}
-}
-
 www.vectora-drones.fr, vectora-drones.com, www.vectora-drones.com {
 	redir https://vectora-drones.fr{uri} permanent
 }

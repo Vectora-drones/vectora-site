@@ -13,13 +13,3 @@ if [ "$before" != "$after" ]; then
   systemctl restart vectora-forms
   echo "$(date -Is) mis à jour $before -> $after"
 fi
-# Diagnostic temporaire (à retirer) : état de Caddy lisible sur http://51.15.109.234/diag.txt
-mkdir -p /srv/diag
-{
-  date -Is
-  caddy version 2>&1
-  cloud-init status 2>&1
-  systemctl is-active caddy vectora-forms 2>&1
-  journalctl -u caddy --no-pager -n 60 2>&1 | cut -c1-400
-} > /srv/diag/diag.txt 2>&1 || true
-chmod -R a+rX /srv/diag
