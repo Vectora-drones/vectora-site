@@ -26,6 +26,7 @@ ORG = {
                 'addressLocality': 'Montélimar', 'addressRegion': 'Auvergne-Rhône-Alpes', 'addressCountry': 'FR'},
     'areaServed': [{'@type': 'Country', 'name': 'France'}, {'@type': 'Place', 'name': 'Départements et territoires d’outre-mer'}],
     'knowsLanguage': 'fr',
+    'sameAs': ['https://www.linkedin.com/company/vectora-drones/'],
 }
 
 PAGES = {
