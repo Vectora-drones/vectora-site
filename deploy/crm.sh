@@ -65,4 +65,13 @@ if [ -f "$DATA/crm.sqlite3" ] && [ ! -f "/var/backups/vectora-crm/crm-$JOUR.sqli
   chmod 600 "/var/backups/vectora-crm/crm-$JOUR.sqlite3"
   find /var/backups/vectora-crm -name 'crm-*.sqlite3' -mtime +14 -delete
 fi
+
+# Copie hors du serveur (Scaleway Object Storage), une fois par jour, dès que c'est configuré
+if [ -f "/var/backups/vectora-crm/crm-$JOUR.sqlite3" ] && [ ! -f "/var/backups/vectora-crm/.distant-$JOUR" ] \
+   && grep -q '^SCW_ACCESS_KEY=.' "$DIR/deploy/sauvegarde.conf" 2>/dev/null; then
+  if (set -a; . /etc/vectora/crm.env; . "$DIR/deploy/sauvegarde.conf"; set +a; \
+      python3 "$DIR/crm/sauvegarde_s3.py" "/var/backups/vectora-crm/crm-$JOUR.sqlite3" "$DATA/fichiers"); then
+    rm -f /var/backups/vectora-crm/.distant-*; touch "/var/backups/vectora-crm/.distant-$JOUR"
+  fi
+fi
 exit 0
