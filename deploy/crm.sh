@@ -74,4 +74,9 @@ if [ -f "/var/backups/vectora-crm/crm-$JOUR.sqlite3" ] && [ ! -f "/var/backups/v
     rm -f /var/backups/vectora-crm/.distant-*; touch "/var/backups/vectora-crm/.distant-$JOUR"
   fi
 fi
+
+# Rappels d'échéance par e-mail (liste dans deploy/rappels.tsv du dépôt vectora-crm)
+if [ -f "$DIR/deploy/rappels.tsv" ]; then
+  (set -a; . /etc/vectora/crm.env; set +a; cd "$DIR" && python3 crm/rappels.py deploy/rappels.tsv "$DATA/.rappels_envoyes") || true
+fi
 exit 0
