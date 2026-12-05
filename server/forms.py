@@ -20,7 +20,7 @@ Variables d'environnement (fichier /etc/vectora/forms.env) :
   DRY_RUN=1        n'envoie pas d'e-mail (tests)
   DUMP_DIR         (tests) enregistre chaque e-mail HTML dans ce dossier
 """
-import json, os, re, sys, time, urllib.parse, urllib.request
+import base64, hashlib, hmac, json, os, re, secrets, sys, threading, time, urllib.parse, urllib.request
 from collections import defaultdict, deque
 from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -59,6 +59,113 @@ LABELS = {
 EMAIL_KEYS = ('e-mail', 'e-mail-professionnel', 'email')
 NAME_KEYS = ('nom-et-prenom', 'nom')
 EMAIL_OK = re.compile(r'[^@\s]+@[^@\s]+\.[^@\s]+')
+
+# ---- vérification « Je ne suis pas un robot » (maison, sans service tiers ni cookie)
+# Le navigateur reçoit un défi signé et doit trouver le nombre caché (calcul SHA-256, ~1 s) :
+# coûteux pour un robot qui envoie en masse, invisible pour un visiteur. Chaque défi ne sert qu'une fois.
+DEFI_MAX = 60_000                     # difficulté (nombre maximum à chercher)
+DEFI_DUREE = 2 * 3600                 # un défi reste valable 2 h
+DEFI_CLE_FICHIER = ENV('DEFI_KEY_FILE', os.path.join(os.path.dirname(LEADS_FILE), 'defi.key'))
+REJETS_FILE = ENV('REJETS_FILE', os.path.join(os.path.dirname(LEADS_FILE), 'rejets.jsonl'))
+DEFIS_UTILISES = {}                   # défi -> expiration
+VERROU = threading.Lock()
+
+
+def _cle_defi():
+    try:
+        with open(DEFI_CLE_FICHIER, 'rb') as f:
+            cle = f.read()
+        if len(cle) >= 32:
+            return cle
+    except OSError:
+        pass
+    cle = secrets.token_bytes(32)
+    try:
+        os.makedirs(os.path.dirname(DEFI_CLE_FICHIER), exist_ok=True)
+        fd = os.open(DEFI_CLE_FICHIER, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+        with os.fdopen(fd, 'wb') as f:
+            f.write(cle)
+    except OSError:
+        pass   # tests en lecture seule : clé en mémoire
+    return cle
+
+
+CLE_DEFI = _cle_defi()
+
+
+def nouveau_defi():
+    sel = f'{secrets.token_hex(12)}?e={int(time.time()) + DEFI_DUREE}'
+    nombre = secrets.randbelow(DEFI_MAX + 1)
+    defi = hashlib.sha256(f'{sel}{nombre}'.encode()).hexdigest()
+    return {'algorithm': 'SHA-256', 'challenge': defi, 'salt': sel, 'maxnumber': DEFI_MAX,
+            'signature': hmac.new(CLE_DEFI, defi.encode(), hashlib.sha256).hexdigest()}
+
+
+def verifier_defi(valeur):
+    """Renvoie '' si la vérification est bonne, sinon la raison du refus."""
+    try:
+        v = json.loads(base64.b64decode(valeur or '', validate=True).decode())
+        sel, nombre, defi, sig = str(v['salt']), int(v['number']), str(v['challenge']), str(v['signature'])
+    except (ValueError, KeyError, TypeError):
+        return 'vérification absente'
+    m = re.search(r'\?e=(\d+)$', sel)
+    if not m or int(m.group(1)) < time.time():
+        return 'vérification expirée'
+    if not hmac.compare_digest(sig, hmac.new(CLE_DEFI, defi.encode(), hashlib.sha256).hexdigest()):
+        return 'signature invalide'
+    if not 0 <= nombre <= DEFI_MAX or hashlib.sha256(f'{sel}{nombre}'.encode()).hexdigest() != defi:
+        return 'calcul faux'
+    with VERROU:
+        now = time.time()
+        for k in [k for k, e in DEFIS_UTILISES.items() if e < now]:
+            del DEFIS_UTILISES[k]
+        if defi in DEFIS_UTILISES:
+            return 'vérification déjà utilisée'
+        DEFIS_UTILISES[defi] = int(m.group(1))
+    return ''
+
+
+LIEN = re.compile(r'https?://|www\.|\[url|<a\s', re.I)
+
+
+def contenu_suspect(fields):
+    """Spam typique : plusieurs liens, ou texte en alphabet cyrillique / chinois."""
+    texte = ' '.join(v for k, vals in fields.items() if k not in ('verif', 'form-name') for v in vals)
+    if len(LIEN.findall(texte)) >= 2:
+        return 'liens dans le message'
+    if len(re.findall(r'[\u0400-\u04FF\u4E00-\u9FFF]', texte)) > 10:
+        return 'alphabet inattendu'
+    return ''
+
+
+def _purger_rejets():
+    """Garde au plus 3 mois d'envois refusés (annoncé dans la politique de confidentialité)."""
+    try:
+        with open(REJETS_FILE, encoding='utf-8') as f:
+            premiere = f.readline()
+        limite = datetime.fromtimestamp(time.time() - 90 * 86400, timezone.utc).isoformat(timespec='seconds')
+        if not premiere or json.loads(premiere).get('le', '') >= limite:
+            return
+        with open(REJETS_FILE, encoding='utf-8') as f:
+            garder = [l for l in f if json.loads(l).get('le', '') >= limite]
+        with open(REJETS_FILE + '.tmp', 'w', encoding='utf-8') as f:
+            f.writelines(garder)
+        os.replace(REJETS_FILE + '.tmp', REJETS_FILE)
+    except (OSError, ValueError):
+        pass
+
+
+def noter_rejet(raison, fields, ip):
+    _purger_rejets()
+    try:
+        if os.path.exists(REJETS_FILE) and os.path.getsize(REJETS_FILE) > 5_000_000:
+            return   # en cas d'attaque massive, on ne remplit pas le disque
+        with open(REJETS_FILE, 'a', encoding='utf-8') as f:
+            f.write(json.dumps({'le': datetime.now(timezone.utc).isoformat(timespec='seconds'), 'raison': raison, 'ip': ip,
+                                'form': fields.get('form-name', [''])[0],
+                                'apercu': {k: v[0][:120] for k, v in fields.items() if k != 'verif'}}, ensure_ascii=False) + '\n')
+    except OSError:
+        pass
 
 
 def first(fields, keys):
@@ -150,6 +257,8 @@ class Handler(BaseHTTPRequestHandler):
                 'ip': ip, 'user_agent': self.headers.get('User-Agent', '')[:200]}
 
     def do_GET(self):
+        if self.path.split('?')[0] == '/api/defi':
+            self._json(200, nouveau_defi()); return
         if self.path == '/api/health':
             self.send_response(200); self.send_header('Content-Type', 'text/plain'); self.end_headers(); self.wfile.write(b'ok')
         else:
@@ -169,18 +278,27 @@ class Handler(BaseHTTPRequestHandler):
             self._simulateur(fields, ip); return
         if fields.get('bot-field', [''])[0]:          # pot de miel rempli = robot
             self._redirect('/merci'); return
+        refus = verifier_defi(fields.get('verif', [''])[0])
+        if refus:
+            noter_rejet(refus, fields, ip)
+            self._redirect('/verification'); return
+        suspect = contenu_suspect(fields)
+        if suspect:
+            noter_rejet(suspect, fields, ip)
+            self._redirect('/merci'); return
         if not rate_ok(ip):
             self._redirect('/merci'); return
         form = fields.get('form-name', ['inconnu'])[0]
         label = LABELS.get(form, form)
         meta = self._meta(ip)
         email, nom = first(fields, EMAIL_KEYS), first(fields, NAME_KEYS)
-        lignes = [(emails.libelle(k), ', '.join(v)) for k, v in fields.items() if k not in ('form-name', 'bot-field') and ', '.join(v).strip()]
+        lignes = [(emails.libelle(k), ', '.join(v)) for k, v in fields.items() if k not in ('form-name', 'bot-field', 'verif') and ', '.join(v).strip()]
         sent = envoyer_interne(label, (nom, email), lignes, meta)
         sent_visiteur = False
         if email:
             sujet, h, t = emails.visiteur_accuse(form, fields)
             sent_visiteur = envoyer_visiteur(email, sujet, h, t)
+        fields.pop('verif', None)
         journal({'form': form, 'fields': fields, 'mail_sent': sent, 'accuse_envoye': sent_visiteur, **meta})
         self._redirect('/merci')
 
@@ -188,6 +306,10 @@ class Handler(BaseHTTPRequestHandler):
         """Simulateur Lift : résultat relatif renvoyé seulement contre un e-mail valide."""
         if fields.get('bot-field', [''])[0]:
             self._json(400, {'erreur': 'Demande refusée.'}); return
+        refus = verifier_defi(fields.pop('verif', [''])[0])
+        if refus:
+            noter_rejet(refus, fields, ip)
+            self._json(400, {'erreur': 'Cochez « Je ne suis pas un robot » puis relancez le calcul.'}); return
         email = first(fields, EMAIL_KEYS)
         if not EMAIL_OK.fullmatch(email or ''):
             self._json(400, {'erreur': 'Indiquez une adresse e-mail valide.'}); return

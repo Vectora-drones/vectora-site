@@ -58,6 +58,7 @@ PAGES = {
     'mentions-legales.html': dict(path='/mentions-legales', title='Mentions légales — Vectora', desc='Mentions légales du site vectora-drones.fr : éditeur, directeur de la publication, hébergeur.'),
     'confidentialite.html': dict(path='/confidentialite', title='Politique de confidentialité — Vectora', desc='Comment Vectora traite les données envoyées par les formulaires du site vectora-drones.fr.'),
     'merci.html': dict(path='/merci', title='Merci — Vectora', desc='Votre demande a bien été envoyée.', noindex=True),
+    'verification.html': dict(path='/verification', title='Vérification — Vectora', desc='Votre demande n’a pas pu être vérifiée.', noindex=True),
     'espace-client.html': dict(path='/espace-client', title='Espace client — Vectora', desc='Espace client Vectora.', noindex=True),
     'surveillance-demo.html': dict(path='/surveillance-demo', og='surveillance', title='Démo — Vectora Surveillance', desc="Démonstration 3D interactive d'une intervention de surveillance par drone autonome.", noindex=True),
 }
