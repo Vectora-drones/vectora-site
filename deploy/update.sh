@@ -13,3 +13,6 @@ if [ "$before" != "$after" ]; then
   systemctl restart vectora-forms
   echo "$(date -Is) mis à jour $before -> $after"
 fi
+
+# CRM (dépôt privé) : installation puis mises à jour, à chaque passage
+sh /srv/vectora/deploy/crm.sh || true
