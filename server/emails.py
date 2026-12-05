@@ -20,7 +20,7 @@ SIGNATURE = {
     'telephone': '+33 6 69 92 93 98',
     'email': 'contact@vectora-drones.fr',
     'site': 'www.vectora-drones.fr',
-    'adresse': '11 Avenue Gaston Vernier, 26200 Montélimar',
+    'adresse': '15 Avenue Gaston Vernier, 26200 Montélimar',
 }
 
 # Libellés lisibles des champs des formulaires

@@ -22,7 +22,7 @@ ORG = {
     'email': 'contact@vectora-drones.fr', 'telephone': '+33 6 69 92 93 98',
     'slogan': 'Surveiller. Lever. Émerveiller.',
     'description': "Opérateur de drones professionnels basé à Montélimar (Drôme) : surveillance de sites par drone autonome, levage de charges, spectacles de drones lumineux, nettoyage et épandage.",
-    'address': {'@type': 'PostalAddress', 'streetAddress': '11 Avenue Gaston Vernier', 'postalCode': '26200',
+    'address': {'@type': 'PostalAddress', 'streetAddress': '15 Avenue Gaston Vernier', 'postalCode': '26200',
                 'addressLocality': 'Montélimar', 'addressRegion': 'Auvergne-Rhône-Alpes', 'addressCountry': 'FR'},
     'areaServed': [{'@type': 'Country', 'name': 'France'}, {'@type': 'Place', 'name': 'Départements et territoires d’outre-mer'}],
     'knowsLanguage': 'fr',
