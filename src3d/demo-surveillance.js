@@ -88,18 +88,15 @@ const CSS = `
 .dsv-full-page .dsv-stage{flex:1;height:auto}
 `;
 
-// ---------------------------------------------------------------- scénarios (textes validés le 04/12/2026)
+// ---------------------------------------------------------------- scénarios (textes validés le 04/12/2026 ; Intrusion et Anomalie technique refaites le 06/12 : ronde → détection → alerte, plus de décollage sur alarme)
 const SCENARIOS = [
   { id: 'intrusion', nom: 'Intrusion', nuit: true, steps: [
-    { t: 'Le site dort', p: 'Nuit, week-end : personne sur place. La station Vectora veille.', badge: '03:41 · site fermé', cam: [[40, 30, 46], [0, 2, 0]] },
-    { t: 'Alarme au portail', p: 'Votre alarme existante se déclenche et prévient la station.', badge: '03:42 · alarme portail', cam: [[10, 11, 36], [-1, 1, 14]] },
-    { t: 'Décollage automatique', p: 'Le drone décolle seul, sans pilote sur place.', badge: '03:42 · décollage', cam: [[20, 15, 4], [8.2, 9, -9.5]] },
-    { t: 'Vue thermique', p: 'De nuit, la caméra thermique repère la présence humaine.', pip: 'thermal', poste: true, cam: [[12, 24, 32], [-8, 3, 4]] },
-    { t: 'Levée de doute', p: "L'intrusion est confirmée en quelques minutes, images à l'appui.", pip: 'thermal', cam: [[-2, 16, 20], [-17, 2, -1]] },
+    { t: 'Ronde de nuit', p: 'Nuit, week-end : personne sur place. Le drone suit son circuit programmé.', badge: '03:41 · ronde en cours', cam: [[40, 30, 46], [0, 2, 0]] },
+    { t: 'Présence détectée', p: "La caméra thermique repère une silhouette près du portail : l'IA signale une anomalie.", badge: '03:42 · présence détectée', pip: 'thermal', cam: [[12, 24, 32], [-8, 3, 4]] },
+    { t: 'Alerte envoyée', alerte: true, p: "L'alerte part aussitôt vers vous, votre télésurveillance et Vectora, images en direct à l'appui : le doute est levé à distance.", pip: 'thermal', poste: true, phone: ['Intrusion détectée', 'Zone stockage · images du drone en direct'], cam: [[-2, 16, 20], [-17, 2, -1]] },
     { t: 'Dissuasion à distance', p: "Projecteur et haut-parleur : le drone éclaire l'intrus et lui demande de quitter le site.", badge: 'Message diffusé : « Site sous surveillance, quittez les lieux »', pip: 'thermal', cam: [[-2, 12, 20], [-16, 6, 0]] },
-    { t: 'Alerte envoyée', alerte: true, p: "L'alerte part vers vous, votre télésurveillance et Vectora, avec les images.", pip: 'thermal', poste: true, phone: ['Intrusion confirmée', 'Zone stockage · images du drone jointes'], cam: [[-2, 16, 20], [-17, 2, -1]] },
     { t: 'Suivi en direct', p: 'Un télépilote Vectora peut reprendre la main à distance et suivre la scène.', pip: 'thermal', poste: true, cam: [[14, 18, 34], [-4, 2, 10]] },
-    { t: 'Retour et recharge', p: 'Retour automatique, batterie changée en 25 s : la station est de nouveau prête.', phone: ["Rapport d'intervention disponible", '03:58 · intrusion zone stockage'], cam: [[20, 15, 4], [8.2, 8.5, -9.5]] },
+    { t: 'Retour et recharge', p: 'Retour automatique, batterie changée en 25 s : le drone reprend ses rondes.', phone: ["Rapport d'intervention disponible", '03:58 · intrusion zone stockage'], cam: [[20, 15, 4], [8.2, 8.5, -9.5]] },
   ] },
   { id: 'feu', nom: 'Départ de feu', nuit: true, steps: [
     { t: 'Ronde de nuit', p: 'Le drone suit son circuit, comme chaque nuit.', badge: '01:15 · ronde en cours', cam: [[50, 26, 30], [26, 2, 0]] },
@@ -117,12 +114,12 @@ const SCENARIOS = [
     { t: 'Retour à la station', p: 'La station recharge le drone pour la ronde suivante.', cam: [[20, 15, 4], [8.2, 8.5, -9.5]] },
     { t: 'Le rapport du matin', p: 'Chaque matin, le rapport de la nuit vous est envoyé.', badge: '07:00 · rapport envoyé', phone: ['Rapport de la nuit', '3 rondes · 7 points contrôlés · 0 anomalie'], cam: [[40, 30, 46], [0, 2, 0]] },
   ] },
-  { id: 'technique', nom: 'Alarme technique', nuit: false, steps: [
-    { t: 'Capteur déclenché', p: 'Porte de local, clôture, niveau d’eau : vos capteurs peuvent déclencher le drone.', badge: 'Dimanche 15:20 · capteur local technique', cam: [[30, 10, 6], [16.4, 1.5, -8]] },
-    { t: 'Le drone part vérifier', p: "Il est sur place avant qu'une personne ait pris sa voiture.", cam: [[30, 16, 8], [13, 5, -8]] },
-    { t: 'Ce que voit le drone', p: 'Porte fermée, aucune présence : le vent a fait bouger le portail voisin.', pip: 'normal', poste: true, cam: [[28, 9, 0], [16.4, 2, -12]] },
-    { t: 'Fausse alerte levée', p: "Doute levé à distance : pas de déplacement d'astreinte.", pip: 'normal', phone: ['Alarme local technique', 'Fausse alerte · images jointes'], cam: [[30, 12, 6], [16.4, 1.5, -9]] },
-    { t: 'Retour à la station', p: 'La station est prête pour la prochaine alarme.', cam: [[20, 15, 4], [8.2, 8.5, -9.5]] },
+  { id: 'technique', nom: 'Anomalie technique', nuit: false, steps: [
+    { t: 'Ronde de jour', p: 'Dimanche, site fermé : le drone fait sa ronde de jour.', badge: 'Dimanche 15:20 · ronde de jour', cam: [[30, 16, 8], [13, 5, -8]] },
+    { t: 'Anomalie repérée', p: "Le portillon du local technique bouge : l'IA le signale comme anormal.", pip: 'normal', cam: [[28, 9, 0], [16.4, 2, -12]] },
+    { t: 'Alerte envoyée', alerte: true, p: "Vous et Vectora recevez l'alerte, avec les images en direct.", pip: 'normal', poste: true, phone: ['Anomalie local technique', 'Portillon ouvert · images jointes'], cam: [[30, 12, 6], [16.4, 1.5, -9]] },
+    { t: 'Doute levé à distance', p: "Aucune présence sur les images : le vent a ouvert le portillon. Pas de déplacement d'astreinte.", pip: 'normal', cam: [[30, 12, 6], [16.4, 1.5, -9]] },
+    { t: 'Reprise de la ronde', p: 'Le drone termine son circuit puis rentre se recharger.', cam: [[20, 15, 4], [8.2, 8.5, -9.5]] },
   ] },
 ];
 
@@ -500,15 +497,12 @@ export function mount(root, opts = {}) {
   // actions par étape : (i = index de l'étape, instant = rattrapage sans animation)
   const RUN = {
     intrusion: [
-      () => {},
-      (ins) => { alarm = W.gateSensor; walk([[-1, 18], [-1, 16.6], [-3, 13]], 4, ins); },
-      (ins) => { dock(true, ins); fly([[8.2, 11, -9.5], [8.2, 15, -9.5]], 3, ins, false); },
-      (ins) => { fly([[2, 15, -2], [-8, 14, 6]], 4, ins); walk([[-8, 9], [-14, 3], [-18, -1]], 5, ins); pipTarget = W.intruder.position; },
-      (ins) => { fly([[-14, 12, 3], [-17, 11, 2.5]], 3, ins); ring('red', [-18, -1]); },
+      (ins) => { W.drone.position.set(4, 14, -2); W.flying = true; dock(true, true); fly([[-1, 14, 5], [-3, 14, 10]], 5, ins); },
+      (ins) => { walk([[-1, 18], [-1, 16.6], [-3, 13], [-8, 9]], 5, ins); fly([[-5, 13, 8]], 3, ins); pipTarget = W.intruder.position; },
+      (ins) => { walk([[-14, 3], [-18, -1]], 4, ins); fly([[-14, 12, 3], [-17, 11, 2.5]], 3.5, ins); ring('red', [-18, -1]); },
       () => { deter = 1; },
-      () => {},
       (ins) => { ring(null); walk([[-12, 6], [-4, 12], [-1, 16.6], [-1, 24]], 6, ins); fly([[-10, 12, 8], [-3, 12, 14]], 6, ins); },
-      (ins) => { deter = 0; alarm = null; W.gateSensor.material.emissiveIntensity = 0; W.intruder.visible = false; fly([[4, 14, -4], [8.2, 12, -9.5], [8.2, 8.58, -9.5]], 4.5, ins); afterLand(ins); },
+      (ins) => { deter = 0; W.intruder.visible = false; fly([[4, 14, -4], [8.2, 12, -9.5], [8.2, 8.58, -9.5]], 4.5, ins); afterLand(ins); },
     ],
     feu: [
       (ins) => { W.drone.position.set(27.7, 14, -14); W.flying = true; dock(true, true); fly([[27.7, 14, -6], [27.7, 14, -1]], 5, ins); },
@@ -532,10 +526,10 @@ export function mount(root, opts = {}) {
       (ins) => { setNight(false, ins); syncDN(false); W.patrolLine.visible = false; W.swept.visible = false; W.checks.forEach(c => (c.visible = false)); },
     ],
     technique: [
-      () => { alarm = W.techSensor; },
-      (ins) => { dock(true, ins); fly([[8.2, 12, -9.5], [13, 9, -6], [16.4, 7, -1.5]], 4.5, ins, true); pipTarget = V(16.4, 1.2, -6); },
+      (ins) => { W.drone.position.set(4, 12, -2); W.flying = true; dock(true, true); fly([[12, 9, -4], [16.4, 7, -1.5]], 4.5, ins); pipTarget = V(16.4, 1.2, -6); },
       (ins) => { wind = 1; fly([[16.4, 6, -11]], 2.5, ins); pipTarget = V(15.6, 1, -14.5); },
-      (ins) => { alarm = null; W.techSensor.material.emissiveIntensity = 0; ring('green', [16.4, -7.9]); },
+      () => {},
+      () => { ring('green', [16.4, -7.9]); },
       (ins) => { ring(null); wind = 0; fly([[12, 10, -9], [8.2, 11, -9.5], [8.2, 8.58, -9.5]], 3.5, ins); afterLand(ins); },
     ],
   };
