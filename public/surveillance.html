@@ -26,9 +26,9 @@
 <meta name="theme-color" content="#0B1F2A">
 <link rel="preload" as="image" href="/assets/hero-poster.webp" fetchpriority="high">
 <link rel="preload" href="/assets/fonts/montserrat-latin.woff2" as="font" type="font/woff2" crossorigin>
-<style>@font-face{font-family:'Montserrat';font-style:normal;font-weight:100 900;font-display:swap;src:url(/assets/fonts/montserrat-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}</style>
+<style>@font-face{font-family:'Montserrat';font-style:normal;font-weight:100 900;font-display:swap;src:url(/assets/fonts/montserrat-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:'Montserrat Fallback';src:local('Arial'),local('Liberation Sans'),local('Helvetica Neue'),local('Roboto');size-adjust:107.36%;ascent-override:90.16%;descent-override:23.38%;line-gap-override:0%;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}</style>
 <style>
-body{margin:0;background:#FFFFFF;font-family:Montserrat,system-ui,sans-serif;color:#0B1F2A}
+body{margin:0;background:#FFFFFF;font-family:Montserrat,'Montserrat Fallback',system-ui,sans-serif;color:#0B1F2A}
 a{color:#0B1F2A}a:hover{color:#C25800}
 summary{cursor:pointer;list-style:none}
 summary::-webkit-details-marker{display:none}
@@ -39,13 +39,13 @@ button,input,select,textarea,a{font-family:inherit}
 </style>
 </head>
 <body>
-<div style="width: 100%; font-family: Montserrat, system-ui, sans-serif; color: #0B1F2A; background: #FFFFFF;">
+<div style="width: 100%; font-family: Montserrat, 'Montserrat Fallback', system-ui, sans-serif; color: #0B1F2A; background: #FFFFFF;">
 
 
 <div style="background: #071620; border-bottom: 1px solid #1C3445;"><nav aria-label="Sites Vectora" style="max-width: 1200px; margin: 0 auto; padding: 0 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 28px; font-size: 13px;"><span style="color: #8A97A3; letter-spacing: 0.08em; text-transform: uppercase; font-size: 11px; font-weight: 600;">Nos sites</span><a href="/" style="color: #A9B6C2; text-decoration: none; font-weight: 500; padding: 8px 0; min-height: 32px; box-sizing: border-box; display: inline-flex; align-items: center;">Groupe Vectora</a><a href="/surveillance" aria-current="page" style="color: #FFFFFF; text-decoration: none; font-weight: 600; padding: 8px 0; min-height: 32px; box-sizing: border-box; display: inline-flex; align-items: center; border-bottom: 2px solid #FF7A00;">Vectora Surveillance</a><a href="/lift" style="color: #A9B6C2; text-decoration: none; font-weight: 500; padding: 8px 0; min-height: 32px; box-sizing: border-box; display: inline-flex; align-items: center;">Vectora Lift · Events · Services</a></nav></div>
 <header style="background: #0B1F2A; border-bottom: 1px solid #1C3445;">
 <div style="max-width: 1200px; margin: 0 auto; padding: 18px 24px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px;">
-<a href="/" style="display: flex; flex-direction: column; align-items: flex-start; text-decoration: none;"><img src="/assets/logo-vectora.svg" width="149" height="34" alt="Vectora Drone Solutions" style="height: 34px; width: auto; display: block;"><span class="vx-tagline" style="display: block; margin-top: 6px; font-family: Montserrat, system-ui, sans-serif; font-size: 11.5px; font-weight: 600; letter-spacing: 0.06em; line-height: 1; color: #FF7A00; white-space: nowrap;">Voir plus loin. Agir plus vite.</span></a>
+<a href="/" style="display: flex; flex-direction: column; align-items: flex-start; text-decoration: none;"><img src="/assets/logo-vectora.svg" width="149" height="34" alt="Vectora Drone Solutions" style="height: 34px; width: auto; display: block;"><span class="vx-tagline" style="display: block; margin-top: 6px; font-family: Montserrat, 'Montserrat Fallback', system-ui, sans-serif; font-size: 11.5px; font-weight: 600; letter-spacing: 0.06em; line-height: 1; color: #FF7A00; white-space: nowrap;">Voir plus loin. Agir plus vite.</span></a>
 <nav aria-label="Navigation principale" style="display: flex; flex-wrap: wrap; align-items: center; gap: 28px; font-size: 15px; font-weight: 500;">
 <a href="#solution" style="color: #D5DEE6; text-decoration: none;">La solution</a>
 <a href="#secteurs" style="color: #D5DEE6; text-decoration: none;">Secteurs</a>
@@ -56,6 +56,7 @@ button,input,select,textarea,a{font-family:inherit}
 </nav>
 </div>
 </header>
+<main>
 
 
 <section id="top" style="background: #0B1F2A; color: #FFFFFF; position: relative; overflow: hidden;">
@@ -64,7 +65,7 @@ button,input,select,textarea,a{font-family:inherit}
 <div style="position: relative; max-width: 1200px; margin: 0 auto; padding: 120px 24px 140px; min-height: 640px; box-sizing: border-box; display: flex; flex-wrap: wrap; gap: 56px; align-items: center;">
 <div style="flex: 1 1 460px; min-width: 0; display: flex; flex-direction: column; gap: 28px;">
 <h1 style="margin: 0; font-size: 13px; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; color: #FF9A3D;">Surveillance de sites par drone autonome</h1>
-<p style="margin: 0; font-family: Montserrat, system-ui, sans-serif; font-weight: 700; font-size: clamp(40px, 5.2vw, 68px); line-height: 1.02; letter-spacing: -0.02em;">Voir plus loin. <br>Agir plus vite.</p>
+<p style="margin: 0; font-family: Montserrat, 'Montserrat Fallback', system-ui, sans-serif; font-weight: 700; font-size: clamp(40px, 5.2vw, 68px); line-height: 1.02; letter-spacing: -0.02em;">Voir plus loin. <br>Agir plus vite.</p>
 <p style="margin: 0; font-size: 19px; line-height: 1.55; color: #C3CED8; max-width: 540px;">Une station DJI Dock installée sur votre site : le drone décolle seul sur alarme ou en ronde programmée, de jour comme de nuit, et confirme l'incident en quelques minutes. Sans personne sur place.</p>
 <div style="display: flex; flex-wrap: wrap; gap: 14px;">
 <a href="#devis" style="background: #FF7A00; color: #0B1F2A; text-decoration: none; font-weight: 600; font-size: 16px; padding: 16px 26px; border-radius: 6px; min-height: 52px; box-sizing: border-box; display: inline-flex; align-items: center;">Faire étudier mon site</a>
@@ -83,7 +84,7 @@ button,input,select,textarea,a{font-family:inherit}
 </div>
 <div style="width: 320px; max-width: 100%; background: #FFFFFF; color: #0B1F2A; border-radius: 10px; padding: 18px 20px; box-shadow: 0 18px 40px rgba(0,0,0,0.35); display: flex; flex-direction: column; gap: 10px;">
 <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px;">
-<span style="font-family: Montserrat, system-ui, sans-serif; font-weight: 700; font-size: 22px;">03:42</span>
+<span style="font-family: Montserrat, 'Montserrat Fallback', system-ui, sans-serif; font-weight: 700; font-size: 22px;">03:42</span>
 <span style="font-size: 12px; font-weight: 600; color: #B34D00; text-transform: uppercase; letter-spacing: 0.08em;">Alarme portail</span>
 </div>
 <p style="margin: 0; font-size: 14px; line-height: 1.45; color: #3D4C59;">Décollage automatique, caméra thermique sur la zone. Images en direct transmises à vos équipes.</p>
@@ -97,10 +98,10 @@ button,input,select,textarea,a{font-family:inherit}
 
 <section aria-label="Caractéristiques clés" style="background: #11293A; color: #FFFFFF;">
 <div style="max-width: 1200px; margin: 0 auto; padding: 36px 24px; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 24px;">
-<div style="display: flex; flex-direction: column; gap: 4px;"><span style="font-family: Montserrat, system-ui, sans-serif; font-weight: 700; font-size: 34px; color: #FF9A3D;">24 h/24</span><span style="font-size: 14px; color: #C3CED8;">Nuits, week-ends et jours fériés couverts</span></div>
-<div style="display: flex; flex-direction: column; gap: 4px;"><span style="font-family: Montserrat, system-ui, sans-serif; font-weight: 700; font-size: 34px; color: #FF9A3D;">10 km</span><span style="font-size: 14px; color: #C3CED8;">Rayon d'action maximal du système</span></div>
-<div style="display: flex; flex-direction: column; gap: 4px;"><span style="font-family: Montserrat, system-ui, sans-serif; font-weight: 700; font-size: 34px; color: #FF9A3D;">−40 → +50 °C</span><span style="font-size: 14px; color: #C3CED8;">Station IP56, pluie, poussière, chaleur</span></div>
-<div style="display: flex; flex-direction: column; gap: 4px;"><span style="font-family: Montserrat, system-ui, sans-serif; font-weight: 700; font-size: 34px; color: #FF9A3D;">25 s</span><span style="font-size: 14px; color: #C3CED8;">Échange automatique de batterie (Dock 4)</span></div>
+<div style="display: flex; flex-direction: column; gap: 4px;"><span style="font-family: Montserrat, 'Montserrat Fallback', system-ui, sans-serif; font-weight: 700; font-size: 34px; color: #FF9A3D;">24 h/24</span><span style="font-size: 14px; color: #C3CED8;">Nuits, week-ends et jours fériés couverts</span></div>
+<div style="display: flex; flex-direction: column; gap: 4px;"><span style="font-family: Montserrat, 'Montserrat Fallback', system-ui, sans-serif; font-weight: 700; font-size: 34px; color: #FF9A3D;">10 km</span><span style="font-size: 14px; color: #C3CED8;">Rayon d'action maximal du système</span></div>
+<div style="display: flex; flex-direction: column; gap: 4px;"><span style="font-family: Montserrat, 'Montserrat Fallback', system-ui, sans-serif; font-weight: 700; font-size: 34px; color: #FF9A3D;">−40 → +50 °C</span><span style="font-size: 14px; color: #C3CED8;">Station IP56, pluie, poussière, chaleur</span></div>
+<div style="display: flex; flex-direction: column; gap: 4px;"><span style="font-family: Montserrat, 'Montserrat Fallback', system-ui, sans-serif; font-weight: 700; font-size: 34px; color: #FF9A3D;">25 s</span><span style="font-size: 14px; color: #C3CED8;">Échange automatique de batterie (Dock 4)</span></div>
 </div>
 </section>
 
@@ -108,7 +109,7 @@ button,input,select,textarea,a{font-family:inherit}
 <div style="max-width: 1200px; margin: 0 auto; padding: 88px 24px; display: flex; flex-direction: column; gap: 32px;">
 <div style="display: flex; flex-direction: column; gap: 14px; max-width: 760px;">
 <p style="margin: 0; font-size: 13px; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; color: #FF9A3D;">Démonstration</p>
-<h2 style="margin: 0; font-family: Montserrat, system-ui, sans-serif; font-weight: 700; font-size: clamp(30px, 3.4vw, 44px); line-height: 1.1; letter-spacing: -0.01em;">Voyez une intervention, étape par étape</h2>
+<h2 style="margin: 0; font-family: Montserrat, 'Montserrat Fallback', system-ui, sans-serif; font-weight: 700; font-size: clamp(30px, 3.4vw, 44px); line-height: 1.1; letter-spacing: -0.01em;">Voyez une intervention, étape par étape</h2>
 <p style="margin: 0; font-size: 17px; line-height: 1.6; color: #C3CED8;">Intrusion, départ de feu, ronde programmée ou alarme technique : choisissez une situation et suivez ce que fait la station, ce que voit le drone et ce que vous recevez.</p>
 </div>
 <div data-demo-surveillance style="min-height: 680px; background: #071620; border-radius: 14px;"></div>
@@ -124,13 +125,13 @@ button,input,select,textarea,a{font-family:inherit}
 <div style="max-width: 1200px; margin: 0 auto; padding: 96px 24px 40px; display: flex; flex-direction: column; gap: 40px;">
 <div style="display: flex; flex-direction: column; gap: 14px; max-width: 720px;">
 <p style="margin: 0; font-size: 13px; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; color: #B34D00;">Le constat</p>
-<h2 style="margin: 0; font-family: Montserrat, system-ui, sans-serif; font-weight: 700; font-size: clamp(30px, 3.4vw, 44px); line-height: 1.1; letter-spacing: -0.01em;">La surveillance traditionnelle laisse des failles</h2>
+<h2 style="margin: 0; font-family: Montserrat, 'Montserrat Fallback', system-ui, sans-serif; font-weight: 700; font-size: clamp(30px, 3.4vw, 44px); line-height: 1.1; letter-spacing: -0.01em;">La surveillance traditionnelle laisse des failles</h2>
 </div>
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px;">
-<div style="border: 1px solid #DDE3E8; border-radius: 10px; padding: 26px; display: flex; flex-direction: column; gap: 10px;"><h3 style="margin: 0; font-family: Montserrat, system-ui, sans-serif; font-size: 20px;">Des rondes forcément espacées</h3><p style="margin: 0; font-size: 15px; line-height: 1.55; color: #3D4C59;">Un agent ne peut pas être partout à la fois. Sur un grand site, la nuit, chaque ronde l'expose aussi.</p></div>
-<div style="border: 1px solid #DDE3E8; border-radius: 10px; padding: 26px; display: flex; flex-direction: column; gap: 10px;"><h3 style="margin: 0; font-family: Montserrat, system-ui, sans-serif; font-size: 20px;">Caméras fixes</h3><p style="margin: 0; font-size: 15px; line-height: 1.55; color: #3D4C59;">Champ de vision figé, angles morts, aucune vue d'ensemble sur un grand périmètre ou un site isolé.</p></div>
-<div style="border: 1px solid #DDE3E8; border-radius: 10px; padding: 26px; display: flex; flex-direction: column; gap: 10px;"><h3 style="margin: 0; font-family: Montserrat, system-ui, sans-serif; font-size: 20px;">Levée de doute tardive</h3><p style="margin: 0; font-size: 15px; line-height: 1.55; color: #3D4C59;">Entre l'alarme et la vérification sur place, de précieuses minutes s'écoulent.</p></div>
-<div style="border: 1px solid #DDE3E8; border-radius: 10px; padding: 26px; display: flex; flex-direction: column; gap: 10px;"><h3 style="margin: 0; font-family: Montserrat, system-ui, sans-serif; font-size: 20px;">Feux non détectés</h3><p style="margin: 0; font-size: 15px; line-height: 1.55; color: #3D4C59;">Un départ de feu nocturne sur un site désert peut passer inaperçu jusqu'à l'embrasement.</p></div>
+<div style="border: 1px solid #DDE3E8; border-radius: 10px; padding: 26px; display: flex; flex-direction: column; gap: 10px;"><h3 style="margin: 0; font-family: Montserrat, 'Montserrat Fallback', system-ui, sans-serif; font-size: 20px;">Des rondes forcément espacées</h3><p style="margin: 0; font-size: 15px; line-height: 1.55; color: #3D4C59;">Un agent ne peut pas être partout à la fois. Sur un grand site, la nuit, chaque ronde l'expose aussi.</p></div>
+<div style="border: 1px solid #DDE3E8; border-radius: 10px; padding: 26px; display: flex; flex-direction: column; gap: 10px;"><h3 style="margin: 0; font-family: Montserrat, 'Montserrat Fallback', system-ui, sans-serif; font-size: 20px;">Caméras fixes</h3><p style="margin: 0; font-size: 15px; line-height: 1.55; color: #3D4C59;">Champ de vision figé, angles morts, aucune vue d'ensemble sur un grand périmètre ou un site isolé.</p></div>
+<div style="border: 1px solid #DDE3E8; border-radius: 10px; padding: 26px; display: flex; flex-direction: column; gap: 10px;"><h3 style="margin: 0; font-family: Montserrat, 'Montserrat Fallback', system-ui, sans-serif; font-size: 20px;">Levée de doute tardive</h3><p style="margin: 0; font-size: 15px; line-height: 1.55; color: #3D4C59;">Entre l'alarme et la vérification sur place, de précieuses minutes s'écoulent.</p></div>
+<div style="border: 1px solid #DDE3E8; border-radius: 10px; padding: 26px; display: flex; flex-direction: column; gap: 10px;"><h3 style="margin: 0; font-family: Montserrat, 'Montserrat Fallback', system-ui, sans-serif; font-size: 20px;">Feux non détectés</h3><p style="margin: 0; font-size: 15px; line-height: 1.55; color: #3D4C59;">Un départ de feu nocturne sur un site désert peut passer inaperçu jusqu'à l'embrasement.</p></div>
 </div>
 </div>
 </section>
@@ -139,19 +140,19 @@ button,input,select,textarea,a{font-family:inherit}
 <section id="solution" style="background: #FFFFFF;">
 <div style="max-width: 1200px; margin: 0 auto; padding: 56px 24px 96px; display: flex; flex-wrap: wrap; gap: 56px; align-items: center;">
 <div style="flex: 1 1 440px; min-width: 0;">
-<img src="/assets/station-ouverte-1200.webp" srcset="/assets/station-ouverte-600.webp 600w, /assets/station-ouverte-1200.webp 1200w" sizes="(max-width: 860px) 92vw, 600px" width="1372" height="896" loading="lazy" decoding="async" alt="Station DJI ouverte, drone en approche" style="width: 100%; height: auto; display: block;">
+<img src="/assets/station-ouverte-1200.webp" srcset="/assets/station-ouverte-600.webp 600w, /assets/station-ouverte-900.webp 900w, /assets/station-ouverte-1200.webp 1200w" sizes="(max-width: 860px) 92vw, 600px" width="1372" height="896" loading="lazy" decoding="async" alt="Station DJI ouverte, drone en approche" style="width: 100%; height: auto; display: block;">
 </div>
 <div style="flex: 1 1 480px; min-width: 0; display: flex; flex-direction: column; gap: 28px;">
 <div style="display: flex; flex-direction: column; gap: 14px;">
 <p style="margin: 0; font-size: 13px; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; color: #B34D00;">La solution Vectora</p>
-<h2 style="margin: 0; font-family: Montserrat, system-ui, sans-serif; font-weight: 700; font-size: clamp(30px, 3.4vw, 44px); line-height: 1.1; letter-spacing: -0.01em;">Une station autonome, un drone prêt à décoller à toute heure</h2>
+<h2 style="margin: 0; font-family: Montserrat, 'Montserrat Fallback', system-ui, sans-serif; font-weight: 700; font-size: clamp(30px, 3.4vw, 44px); line-height: 1.1; letter-spacing: -0.01em;">Une station autonome, un drone prêt à décoller à toute heure</h2>
 <p style="margin: 0; font-size: 17px; line-height: 1.6; color: #3D4C59;">La station abrite le drone, le protège des intempéries, gère sa recharge et transmet ses images en direct.</p>
 </div>
 <ol style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px;">
-<li style="display: flex; gap: 18px; padding: 16px 0; border-top: 1px solid #DDE3E8;"><span style="font-family: Montserrat, system-ui, sans-serif; font-weight: 700; font-size: 15px; color: #B34D00; min-width: 28px;">01</span><div style="display: flex; flex-direction: column; gap: 4px;"><strong style="font-size: 17px;">Déclenchement</strong><span style="font-size: 15px; line-height: 1.5; color: #3D4C59;">Alarme périmétrique, capteur tiers, planning de ronde ou commande à distance.</span></div></li>
-<li style="display: flex; gap: 18px; padding: 16px 0; border-top: 1px solid #DDE3E8;"><span style="font-family: Montserrat, system-ui, sans-serif; font-weight: 700; font-size: 15px; color: #B34D00; min-width: 28px;">02</span><div style="display: flex; flex-direction: column; gap: 4px;"><strong style="font-size: 17px;">Décollage automatique</strong><span style="font-size: 15px; line-height: 1.5; color: #3D4C59;">Le drone quitte la station et rejoint seul la zone ciblée.</span></div></li>
-<li style="display: flex; gap: 18px; padding: 16px 0; border-top: 1px solid #DDE3E8;"><span style="font-family: Montserrat, system-ui, sans-serif; font-weight: 700; font-size: 15px; color: #B34D00; min-width: 28px;">03</span><div style="display: flex; flex-direction: column; gap: 4px;"><strong style="font-size: 17px;">Levée de doute</strong><span style="font-size: 15px; line-height: 1.5; color: #3D4C59;">Vidéo HD, zoom et caméra thermique en direct, détection des personnes et véhicules par IA.</span></div></li>
-<li style="display: flex; gap: 18px; padding: 16px 0; border-top: 1px solid #DDE3E8; border-bottom: 1px solid #DDE3E8;"><span style="font-family: Montserrat, system-ui, sans-serif; font-weight: 700; font-size: 15px; color: #B34D00; min-width: 28px;">04</span><div style="display: flex; flex-direction: column; gap: 4px;"><strong style="font-size: 17px;">Retour et recharge</strong><span style="font-size: 15px; line-height: 1.5; color: #3D4C59;">Atterrissage de précision, recharge en station ou échange automatique de batterie.</span></div></li>
+<li style="display: flex; gap: 18px; padding: 16px 0; border-top: 1px solid #DDE3E8;"><span style="font-family: Montserrat, 'Montserrat Fallback', system-ui, sans-serif; font-weight: 700; font-size: 15px; color: #B34D00; min-width: 28px;">01</span><div style="display: flex; flex-direction: column; gap: 4px;"><strong style="font-size: 17px;">Déclenchement</strong><span style="font-size: 15px; line-height: 1.5; color: #3D4C59;">Alarme périmétrique, capteur tiers, planning de ronde ou commande à distance.</span></div></li>
+<li style="display: flex; gap: 18px; padding: 16px 0; border-top: 1px solid #DDE3E8;"><span style="font-family: Montserrat, 'Montserrat Fallback', system-ui, sans-serif; font-weight: 700; font-size: 15px; color: #B34D00; min-width: 28px;">02</span><div style="display: flex; flex-direction: column; gap: 4px;"><strong style="font-size: 17px;">Décollage automatique</strong><span style="font-size: 15px; line-height: 1.5; color: #3D4C59;">Le drone quitte la station et rejoint seul la zone ciblée.</span></div></li>
+<li style="display: flex; gap: 18px; padding: 16px 0; border-top: 1px solid #DDE3E8;"><span style="font-family: Montserrat, 'Montserrat Fallback', system-ui, sans-serif; font-weight: 700; font-size: 15px; color: #B34D00; min-width: 28px;">03</span><div style="display: flex; flex-direction: column; gap: 4px;"><strong style="font-size: 17px;">Levée de doute</strong><span style="font-size: 15px; line-height: 1.5; color: #3D4C59;">Vidéo HD, zoom et caméra thermique en direct, détection des personnes et véhicules par IA.</span></div></li>
+<li style="display: flex; gap: 18px; padding: 16px 0; border-top: 1px solid #DDE3E8; border-bottom: 1px solid #DDE3E8;"><span style="font-family: Montserrat, 'Montserrat Fallback', system-ui, sans-serif; font-weight: 700; font-size: 15px; color: #B34D00; min-width: 28px;">04</span><div style="display: flex; flex-direction: column; gap: 4px;"><strong style="font-size: 17px;">Retour et recharge</strong><span style="font-size: 15px; line-height: 1.5; color: #3D4C59;">Atterrissage de précision, recharge en station ou échange automatique de batterie.</span></div></li>
 </ol>
 </div>
 </div>
@@ -162,20 +163,20 @@ button,input,select,textarea,a{font-family:inherit}
 <div style="max-width: 1200px; margin: 0 auto; padding: 96px 24px; display: flex; flex-direction: column; gap: 40px;">
 <div style="display: flex; flex-direction: column; gap: 14px; max-width: 720px;">
 <p style="margin: 0; font-size: 13px; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; color: #B34D00;">Trois capacités clés</p>
-<h2 style="margin: 0; font-family: Montserrat, system-ui, sans-serif; font-weight: 700; font-size: clamp(30px, 3.4vw, 44px); line-height: 1.1; letter-spacing: -0.01em;">Détecter, alerter, dissuader. Jour et nuit.</h2>
+<h2 style="margin: 0; font-family: Montserrat, 'Montserrat Fallback', system-ui, sans-serif; font-weight: 700; font-size: clamp(30px, 3.4vw, 44px); line-height: 1.1; letter-spacing: -0.01em;">Détecter, alerter, dissuader. Jour et nuit.</h2>
 </div>
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px;">
 <article style="background: #FFFFFF; border-radius: 12px; overflow: hidden; display: flex; flex-direction: column;">
-<img src="/assets/surveillance-dock-drone-1200.webp" srcset="/assets/surveillance-dock-drone-600.webp 600w, /assets/surveillance-dock-drone-1200.webp 1200w" sizes="(max-width: 860px) 92vw, 400px" width="1600" height="1023" loading="lazy" decoding="async" alt="Station DJI Dock 4 ouverte, drone en vol au-dessus" style="width: 100%; height: 220px; object-fit: cover; display: block;">
-<div style="padding: 26px; display: flex; flex-direction: column; gap: 10px;"><h3 style="margin: 0; font-family: Montserrat, system-ui, sans-serif; font-size: 22px;">Détection d'intrusion</h3><p style="margin: 0; font-size: 15px; line-height: 1.55; color: #3D4C59;">Personnes, véhicules et embarcations repérés automatiquement par l'IA embarquée. La caméra reste verrouillée sur la cible ; projecteur et haut-parleur pour interpeller à distance.</p></div>
+<img src="/assets/surveillance-dock-drone-1200.webp" srcset="/assets/surveillance-dock-drone-600.webp 600w, /assets/surveillance-dock-drone-900.webp 900w, /assets/surveillance-dock-drone-1200.webp 1200w" sizes="(max-width: 860px) 92vw, 400px" width="1600" height="1023" loading="lazy" decoding="async" alt="Station DJI Dock 4 ouverte, drone en vol au-dessus" style="width: 100%; height: 220px; object-fit: cover; display: block;">
+<div style="padding: 26px; display: flex; flex-direction: column; gap: 10px;"><h3 style="margin: 0; font-family: Montserrat, 'Montserrat Fallback', system-ui, sans-serif; font-size: 22px;">Détection d'intrusion</h3><p style="margin: 0; font-size: 15px; line-height: 1.55; color: #3D4C59;">Personnes, véhicules et embarcations repérés automatiquement par l'IA embarquée. La caméra reste verrouillée sur la cible ; projecteur et haut-parleur pour interpeller à distance.</p></div>
 </article>
 <article style="background: #FFFFFF; border-radius: 12px; overflow: hidden; display: flex; flex-direction: column;">
 <img src="/assets/depart-de-feu-548.webp" srcset="/assets/depart-de-feu-548.webp 548w" sizes="(max-width: 860px) 92vw, 400px" width="548" height="400" loading="lazy" decoding="async" alt="Pompier consultant les images thermiques d'un drone devant un incendie" style="width: 100%; height: 220px; object-fit: cover; display: block;">
-<div style="padding: 26px; display: flex; flex-direction: column; gap: 10px;"><h3 style="margin: 0; font-family: Montserrat, system-ui, sans-serif; font-size: 22px;">Départ de feu</h3><p style="margin: 0; font-size: 15px; line-height: 1.55; color: #3D4C59;">La caméra thermique radiométrique repère les points chauds avant les flammes, avec des seuils d'alerte réglables par zone. Alerte géolocalisée à vos équipes et aux secours.</p></div>
+<div style="padding: 26px; display: flex; flex-direction: column; gap: 10px;"><h3 style="margin: 0; font-family: Montserrat, 'Montserrat Fallback', system-ui, sans-serif; font-size: 22px;">Départ de feu</h3><p style="margin: 0; font-size: 15px; line-height: 1.55; color: #3D4C59;">La caméra thermique radiométrique repère les points chauds avant les flammes, avec des seuils d'alerte réglables par zone. Alerte géolocalisée à vos équipes et aux secours.</p></div>
 </article>
 <article style="background: #FFFFFF; border-radius: 12px; overflow: hidden; display: flex; flex-direction: column;">
-<img src="/assets/drone-en-vol-1200.webp" srcset="/assets/drone-en-vol-600.webp 600w, /assets/drone-en-vol-1200.webp 1200w" sizes="(max-width: 860px) 92vw, 400px" width="1200" height="676" loading="lazy" decoding="async" alt="Drone Matrice en vol au-dessus d'une zone boisée" style="width: 100%; height: 220px; object-fit: cover; display: block;">
-<div style="padding: 26px; display: flex; flex-direction: column; gap: 10px;"><h3 style="margin: 0; font-family: Montserrat, system-ui, sans-serif; font-size: 22px;">Rondes programmées</h3><p style="margin: 0; font-size: 15px; line-height: 1.55; color: #3D4C59;">Trajectoires mémorisées et rejouées aux horaires choisis, de jour en visible, de nuit en thermique. Chaque ronde est horodatée et archivée : utile pour vos assureurs et vos audits.</p></div>
+<img src="/assets/drone-en-vol-1200.webp" srcset="/assets/drone-en-vol-600.webp 600w, /assets/drone-en-vol-900.webp 900w, /assets/drone-en-vol-1200.webp 1200w" sizes="(max-width: 860px) 92vw, 400px" width="1200" height="676" loading="lazy" decoding="async" alt="Drone Matrice en vol au-dessus d'une zone boisée" style="width: 100%; height: 220px; object-fit: cover; display: block;">
+<div style="padding: 26px; display: flex; flex-direction: column; gap: 10px;"><h3 style="margin: 0; font-family: Montserrat, 'Montserrat Fallback', system-ui, sans-serif; font-size: 22px;">Rondes programmées</h3><p style="margin: 0; font-size: 15px; line-height: 1.55; color: #3D4C59;">Trajectoires mémorisées et rejouées aux horaires choisis, de jour en visible, de nuit en thermique. Chaque ronde est horodatée et archivée : utile pour vos assureurs et vos audits.</p></div>
 </article>
 </div>
 </div>
@@ -187,16 +188,16 @@ button,input,select,textarea,a{font-family:inherit}
 <div style="display: flex; flex-wrap: wrap; gap: 32px; justify-content: space-between; align-items: flex-end;">
 <div style="display: flex; flex-direction: column; gap: 14px; max-width: 700px;">
 <p style="margin: 0; font-size: 13px; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; color: #B34D00;">Drone et agents, ensemble</p>
-<h2 style="margin: 0; font-family: Montserrat, system-ui, sans-serif; font-weight: 700; font-size: clamp(30px, 3.4vw, 44px); line-height: 1.1; letter-spacing: -0.01em;">Le drone veille. Vos agents interviennent.</h2>
+<h2 style="margin: 0; font-family: Montserrat, 'Montserrat Fallback', system-ui, sans-serif; font-weight: 700; font-size: clamp(30px, 3.4vw, 44px); line-height: 1.1; letter-spacing: -0.01em;">Le drone veille. Vos agents interviennent.</h2>
 <p style="margin: 0; font-size: 17px; line-height: 1.6; color: #3D4C59;">Vectora ne remplace pas la présence humaine : elle lui donne une longueur d'avance. Le drone voit en premier, partout et à toute heure. Vos agents arrivent informés, là où leur présence compte vraiment.</p>
 </div>
-<p style="margin: 0; font-family: Montserrat, system-ui, sans-serif; font-weight: 600; font-size: 22px; line-height: 1.35; max-width: 340px; border-left: 3px solid #FF7A00; padding-left: 18px;">La même vigilance à 3 h du matin qu'à 15 h, 365 jours par an.</p>
+<p style="margin: 0; font-family: Montserrat, 'Montserrat Fallback', system-ui, sans-serif; font-weight: 600; font-size: 22px; line-height: 1.35; max-width: 340px; border-left: 3px solid #FF7A00; padding-left: 18px;">La même vigilance à 3 h du matin qu'à 15 h, 365 jours par an.</p>
 </div>
 <div role="table" aria-label="Surveillance classique et surveillance renforcée par drone" style="overflow-x: auto; padding: 14px 4px 4px;">
 <div role="row" style="display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr) minmax(0, 1.25fr); min-width: 720px; align-items: end;">
 <span role="columnheader" style="padding: 16px 24px;"></span>
 <span role="columnheader" style="padding: 16px 24px; font-size: 13px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: #556270; border-bottom: 1px solid #DDE3E8;">Surveillance seule</span>
-<span role="columnheader" style="position: relative; padding: 22px 24px 18px; background: #FF7A00; color: #0B1F2A; border-radius: 12px 12px 0 0; display: flex; flex-direction: column; gap: 4px;"><span style="position: absolute; top: -13px; left: 24px; background: #0B1F2A; color: #FFFFFF; font-size: 11px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; padding: 5px 10px; border-radius: 20px;">La plus-value</span><span style="font-family: Montserrat, system-ui, sans-serif; font-weight: 700; font-size: 20px;">Avec le drone Vectora</span><span style="font-size: 13px; font-weight: 500;">Vos agents + un drone qui veille 24 h/24</span></span>
+<span role="columnheader" style="position: relative; padding: 22px 24px 18px; background: #FF7A00; color: #0B1F2A; border-radius: 12px 12px 0 0; display: flex; flex-direction: column; gap: 4px;"><span style="position: absolute; top: -13px; left: 24px; background: #0B1F2A; color: #FFFFFF; font-size: 11px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; padding: 5px 10px; border-radius: 20px;">La plus-value</span><span style="font-family: Montserrat, 'Montserrat Fallback', system-ui, sans-serif; font-weight: 700; font-size: 20px;">Avec le drone Vectora</span><span style="font-size: 13px; font-weight: 500;">Vos agents + un drone qui veille 24 h/24</span></span>
 </div>
 <div role="row" style="display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr) minmax(0, 1.25fr); min-width: 720px; font-size: 15px; line-height: 1.5;">
 <strong role="rowheader" style="padding: 20px 24px; border-bottom: 1px solid #DDE3E8;">Fréquence des rondes</strong>
@@ -234,14 +235,13 @@ button,input,select,textarea,a{font-family:inherit}
 </div>
 </div>
 </div>
-</div>
 </section>
 
 
 <section id="equipe" style="background: #F3F5F7;">
 <div style="max-width: 1200px; margin: 0 auto; padding: 96px 24px; display: flex; flex-wrap: wrap; gap: 56px; align-items: center;">
 <div style="flex: 1 1 460px; min-width: 0; position: relative;">
-<img src="/assets/poste-supervision-1200.webp" srcset="/assets/poste-supervision-600.webp 600w, /assets/poste-supervision-1200.webp 1200w" sizes="(max-width: 860px) 92vw, 600px" width="1228" height="911" loading="lazy" decoding="async" alt="Poste de supervision avec écrans de pilotage à distance" style="width: 100%; height: 480px; object-fit: cover; border-radius: 12px; display: block;">
+<img src="/assets/poste-supervision-1200.webp" srcset="/assets/poste-supervision-600.webp 600w, /assets/poste-supervision-900.webp 900w, /assets/poste-supervision-1200.webp 1200w" sizes="(max-width: 860px) 92vw, 600px" width="1228" height="911" loading="lazy" decoding="async" alt="Poste de supervision avec écrans de pilotage à distance" style="width: 100%; height: 480px; object-fit: cover; border-radius: 12px; display: block;">
 <div style="position: absolute; left: 20px; bottom: 20px; right: 20px; background: rgba(11,31,42,0.9); color: #FFFFFF; border-radius: 10px; padding: 18px 20px; display: flex; flex-direction: column; gap: 6px;">
 <span style="font-size: 12px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: #FF9A3D;">Poste de supervision Vectora</span>
 <span style="font-size: 15px; line-height: 1.5; color: #D5DEE6;">Plusieurs stations suivies depuis un même écran, vidéo partagée en direct avec vos équipes ou les secours.</span>
@@ -250,7 +250,7 @@ button,input,select,textarea,a{font-family:inherit}
 <div style="flex: 1 1 480px; min-width: 0; display: flex; flex-direction: column; gap: 26px;">
 <div style="display: flex; flex-direction: column; gap: 14px;">
 <p style="margin: 0; font-size: 13px; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; color: #B34D00;">Autonome, mais jamais seul</p>
-<h2 style="margin: 0; font-family: Montserrat, system-ui, sans-serif; font-weight: 700; font-size: clamp(30px, 3.4vw, 44px); line-height: 1.1; letter-spacing: -0.01em;">Un système autonome, supervisé par des opérateurs formés</h2>
+<h2 style="margin: 0; font-family: Montserrat, 'Montserrat Fallback', system-ui, sans-serif; font-weight: 700; font-size: clamp(30px, 3.4vw, 44px); line-height: 1.1; letter-spacing: -0.01em;">Un système autonome, supervisé par des opérateurs formés</h2>
 <p style="margin: 0; font-size: 17px; line-height: 1.6; color: #3D4C59;">Décollage, rondes, détection, alerte, retour en station : le logiciel et l'IA gèrent la mission de bout en bout, sans intervention humaine. Nos télépilotes supervisent l'ensemble et reprennent la main dès que la situation l'exige. L'IA fait le travail, l'humain garde la main.</p>
 </div>
 <ul style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px;">
@@ -271,26 +271,26 @@ button,input,select,textarea,a{font-family:inherit}
 <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 20px;">
 <div style="display: flex; flex-direction: column; gap: 14px; max-width: 680px;">
 <p style="margin: 0; font-size: 13px; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; color: #B34D00;">Pour quels sites</p>
-<h2 style="margin: 0; font-family: Montserrat, system-ui, sans-serif; font-weight: 700; font-size: clamp(30px, 3.4vw, 44px); line-height: 1.1; letter-spacing: -0.01em;">Une station, de nombreux usages</h2>
+<h2 style="margin: 0; font-family: Montserrat, 'Montserrat Fallback', system-ui, sans-serif; font-weight: 700; font-size: clamp(30px, 3.4vw, 44px); line-height: 1.1; letter-spacing: -0.01em;">Une station, de nombreux usages</h2>
 </div>
 <p style="margin: 0; font-size: 15px; color: #3D4C59; max-width: 380px; line-height: 1.55;">Votre activité n'est pas listée ? Décrivez votre site, nous vous disons si le drone est pertinent.</p>
 </div>
 <div class="sect-grid" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px;">
 <a href="#devis" style="text-decoration: none; color: #0B1F2A; border: 1px solid #DDE3E8; border-radius: 12px; overflow: hidden; display: flex; flex-direction: column;">
-<img src="/assets/station-vehicule-1144.webp" srcset="/assets/station-vehicule-600.webp 600w, /assets/station-vehicule-1144.webp 1144w" sizes="(max-width: 860px) 92vw, 400px" width="1144" height="524" loading="lazy" decoding="async" alt="Station drone embarquée sur un pick-up" style="width: 100%; height: 170px; object-fit: cover; display: block;">
-<div style="padding: 22px; display: flex; flex-direction: column; gap: 10px; flex-grow: 1;"><h3 style="margin: 0; font-family: Montserrat, system-ui, sans-serif; font-size: 20px;">Chantiers</h3><p style="margin: 0; font-size: 15px; line-height: 1.55; color: #3D4C59; flex-grow: 1;">Anti-vol sur les engins, le cuivre et le carburant, rondes de nuit et de week-end, suivi d'avancement. Station fixe ou sur véhicule pour les chantiers temporaires.</p><span style="font-weight: 600; font-size: 15px; color: #B34D00;">Étudier mon chantier →</span></div>
+<img src="/assets/station-vehicule-1144.webp" srcset="/assets/station-vehicule-600.webp 600w, /assets/station-vehicule-900.webp 900w, /assets/station-vehicule-1144.webp 1144w" sizes="(max-width: 860px) 92vw, 400px" width="1144" height="524" loading="lazy" decoding="async" alt="Station drone embarquée sur un pick-up" style="width: 100%; height: 170px; object-fit: cover; display: block;">
+<div style="padding: 22px; display: flex; flex-direction: column; gap: 10px; flex-grow: 1;"><h3 style="margin: 0; font-family: Montserrat, 'Montserrat Fallback', system-ui, sans-serif; font-size: 20px;">Chantiers</h3><p style="margin: 0; font-size: 15px; line-height: 1.55; color: #3D4C59; flex-grow: 1;">Anti-vol sur les engins, le cuivre et le carburant, rondes de nuit et de week-end, suivi d'avancement. Station fixe ou sur véhicule pour les chantiers temporaires.</p><span style="font-weight: 600; font-size: 15px; color: #B34D00;">Étudier mon chantier →</span></div>
 </a>
 <a href="#devis" style="text-decoration: none; color: #0B1F2A; border: 1px solid #DDE3E8; border-radius: 12px; overflow: hidden; display: flex; flex-direction: column;">
-<img src="/assets/secteur-solaire-1120.webp" srcset="/assets/secteur-solaire-600.webp 600w, /assets/secteur-solaire-1120.webp 1120w" sizes="(max-width: 860px) 92vw, 400px" width="1120" height="400" loading="lazy" decoding="async" alt="Technicien regardant un drone survoler une centrale solaire" style="width: 100%; height: 170px; object-fit: cover; display: block;">
-<div style="padding: 22px; display: flex; flex-direction: column; gap: 10px; flex-grow: 1;"><h3 style="margin: 0; font-family: Montserrat, system-ui, sans-serif; font-size: 20px;">Centrales photovoltaïques</h3><p style="margin: 0; font-size: 15px; line-height: 1.55; color: #3D4C59; flex-grow: 1;">Protection contre le vol de câbles et de modules, départs de feu sur onduleurs et végétation, thermographie programmée des panneaux.</p><span style="font-weight: 600; font-size: 15px; color: #B34D00;">Étudier ma centrale →</span></div>
+<img src="/assets/secteur-solaire-1120.webp" srcset="/assets/secteur-solaire-600.webp 600w, /assets/secteur-solaire-900.webp 900w, /assets/secteur-solaire-1120.webp 1120w" sizes="(max-width: 860px) 92vw, 400px" width="1120" height="400" loading="lazy" decoding="async" alt="Technicien regardant un drone survoler une centrale solaire" style="width: 100%; height: 170px; object-fit: cover; display: block;">
+<div style="padding: 22px; display: flex; flex-direction: column; gap: 10px; flex-grow: 1;"><h3 style="margin: 0; font-family: Montserrat, 'Montserrat Fallback', system-ui, sans-serif; font-size: 20px;">Centrales photovoltaïques</h3><p style="margin: 0; font-size: 15px; line-height: 1.55; color: #3D4C59; flex-grow: 1;">Protection contre le vol de câbles et de modules, départs de feu sur onduleurs et végétation, thermographie programmée des panneaux.</p><span style="font-weight: 600; font-size: 15px; color: #B34D00;">Étudier ma centrale →</span></div>
 </a>
 <a href="#devis" style="text-decoration: none; color: #0B1F2A; border: 1px solid #DDE3E8; border-radius: 12px; overflow: hidden; display: flex; flex-direction: column;">
-<img src="/assets/secteur-industrie-1120.webp" srcset="/assets/secteur-industrie-600.webp 600w, /assets/secteur-industrie-1120.webp 1120w" sizes="(max-width: 860px) 92vw, 400px" width="1120" height="400" loading="lazy" decoding="async" alt="Drone survolant l'entrée d'un site industriel" style="width: 100%; height: 170px; object-fit: cover; display: block;">
-<div style="padding: 22px; display: flex; flex-direction: column; gap: 10px; flex-grow: 1;"><h3 style="margin: 0; font-family: Montserrat, system-ui, sans-serif; font-size: 20px;">Industrie et logistique</h3><p style="margin: 0; font-size: 15px; line-height: 1.55; color: #3D4C59; flex-grow: 1;">Clôtures, portails et parkings sous contrôle, surveillance thermique des stockages. Aucun pilote à faire entrer sur un site sécurisé.</p><span style="font-weight: 600; font-size: 15px; color: #B34D00;">Étudier mon site →</span></div>
+<img src="/assets/secteur-industrie-1120.webp" srcset="/assets/secteur-industrie-600.webp 600w, /assets/secteur-industrie-900.webp 900w, /assets/secteur-industrie-1120.webp 1120w" sizes="(max-width: 860px) 92vw, 400px" width="1120" height="400" loading="lazy" decoding="async" alt="Drone survolant l'entrée d'un site industriel" style="width: 100%; height: 170px; object-fit: cover; display: block;">
+<div style="padding: 22px; display: flex; flex-direction: column; gap: 10px; flex-grow: 1;"><h3 style="margin: 0; font-family: Montserrat, 'Montserrat Fallback', system-ui, sans-serif; font-size: 20px;">Industrie et logistique</h3><p style="margin: 0; font-size: 15px; line-height: 1.55; color: #3D4C59; flex-grow: 1;">Clôtures, portails et parkings sous contrôle, surveillance thermique des stockages. Aucun pilote à faire entrer sur un site sécurisé.</p><span style="font-weight: 600; font-size: 15px; color: #B34D00;">Étudier mon site →</span></div>
 </a>
 <a href="#devis" style="text-decoration: none; color: #0B1F2A; border: 1px solid #DDE3E8; border-radius: 12px; overflow: hidden; display: flex; flex-direction: column;">
-<img src="/assets/secteur-evenement-1200.webp" srcset="/assets/secteur-evenement-600.webp 600w, /assets/secteur-evenement-1200.webp 1200w" sizes="(max-width: 860px) 92vw, 400px" width="1200" height="670" loading="lazy" decoding="async" alt="Drone de surveillance au-dessus des accès et du parking d'un festival, à la tombée de la nuit" style="width: 100%; height: 170px; object-fit: cover; display: block;">
-<div style="padding: 22px; display: flex; flex-direction: column; gap: 10px; flex-grow: 1;"><h3 style="margin: 0; font-family: Montserrat, system-ui, sans-serif; font-size: 20px;">Événements et festivals</h3><p style="margin: 0; font-size: 15px; line-height: 1.55; color: #3D4C59; flex-grow: 1;">Accès, clôtures et parkings du montage au démontage, levée de doute rapide pour le PC sécurité, sans survol direct du public.</p><span style="font-weight: 600; font-size: 15px; color: #B34D00;">Étudier mon événement →</span></div>
+<img src="/assets/secteur-evenement-1200.webp" srcset="/assets/secteur-evenement-600.webp 600w, /assets/secteur-evenement-900.webp 900w, /assets/secteur-evenement-1200.webp 1200w" sizes="(max-width: 860px) 92vw, 400px" width="1200" height="670" loading="lazy" decoding="async" alt="Drone de surveillance au-dessus des accès et du parking d'un festival, à la tombée de la nuit" style="width: 100%; height: 170px; object-fit: cover; display: block;">
+<div style="padding: 22px; display: flex; flex-direction: column; gap: 10px; flex-grow: 1;"><h3 style="margin: 0; font-family: Montserrat, 'Montserrat Fallback', system-ui, sans-serif; font-size: 20px;">Événements et festivals</h3><p style="margin: 0; font-size: 15px; line-height: 1.55; color: #3D4C59; flex-grow: 1;">Accès, clôtures et parkings du montage au démontage, levée de doute rapide pour le PC sécurité, sans survol direct du public.</p><span style="font-weight: 600; font-size: 15px; color: #B34D00;">Étudier mon événement →</span></div>
 </a>
 </div>
 <p style="margin: 0; font-size: 15px; color: #3D4C59; line-height: 1.6;"><strong style="color: #0B1F2A;">Et aussi :</strong> déchetteries et centres de tri, exploitations agricoles, carrières, ports, réseaux électriques, sites d'eau et d'assainissement, collectivités.</p>
@@ -302,19 +302,19 @@ button,input,select,textarea,a{font-family:inherit}
 <div style="max-width: 1200px; margin: 0 auto; padding: 96px 24px; display: flex; flex-direction: column; gap: 48px;">
 <div style="display: flex; flex-direction: column; gap: 14px; max-width: 760px;">
 <p style="margin: 0; font-size: 13px; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; color: #FF9A3D;">Scénario type · centrale solaire isolée</p>
-<h2 style="margin: 0; font-family: Montserrat, system-ui, sans-serif; font-weight: 700; font-size: clamp(30px, 3.4vw, 44px); line-height: 1.1; letter-spacing: -0.01em;">02:47. Un véhicule s'arrête le long de la clôture.</h2>
+<h2 style="margin: 0; font-family: Montserrat, 'Montserrat Fallback', system-ui, sans-serif; font-weight: 700; font-size: clamp(30px, 3.4vw, 44px); line-height: 1.1; letter-spacing: -0.01em;">02:47. Un véhicule s'arrête le long de la clôture.</h2>
 <p style="margin: 0; font-size: 17px; line-height: 1.6; color: #C3CED8;">Voici ce qui se passe ensuite, sans personne sur le site.</p>
 </div>
 <ol style="margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 16px;">
-<li style="border-top: 3px solid #FF7A00; padding-top: 18px; display: flex; flex-direction: column; gap: 8px;"><span style="font-family: Montserrat, system-ui, sans-serif; font-weight: 700; font-size: 24px; color: #FF9A3D;">T+0 s</span><strong style="font-size: 16px;">Détection IA</strong><span style="font-size: 14px; line-height: 1.5; color: #C3CED8;">Véhicule à l'arrêt hors horaires : l'IA déclenche l'alerte et le décollage.</span></li>
-<li style="border-top: 3px solid #FF7A00; padding-top: 18px; display: flex; flex-direction: column; gap: 8px;"><span style="font-family: Montserrat, system-ui, sans-serif; font-weight: 700; font-size: 24px; color: #FF9A3D;">T+10 s</span><strong style="font-size: 16px;">Confirmation</strong><span style="font-size: 14px; line-height: 1.5; color: #C3CED8;">En thermique : deux individus coupent la clôture.</span></li>
-<li style="border-top: 3px solid #FF7A00; padding-top: 18px; display: flex; flex-direction: column; gap: 8px;"><span style="font-family: Montserrat, system-ui, sans-serif; font-weight: 700; font-size: 24px; color: #FF9A3D;">T+30 s</span><strong style="font-size: 16px;">Appel au 17</strong><span style="font-size: 14px; line-height: 1.5; color: #C3CED8;">Position GPS, photo du véhicule et de la plaque.</span></li>
-<li style="border-top: 3px solid #FF7A00; padding-top: 18px; display: flex; flex-direction: column; gap: 8px;"><span style="font-family: Montserrat, system-ui, sans-serif; font-weight: 700; font-size: 24px; color: #FF9A3D;">T+1 min</span><strong style="font-size: 16px;">Dissuasion</strong><span style="font-size: 14px; line-height: 1.5; color: #C3CED8;">Gyrophare, message vocal, éclairage du site.</span></li>
-<li style="border-top: 3px solid #FF7A00; padding-top: 18px; display: flex; flex-direction: column; gap: 8px;"><span style="font-family: Montserrat, system-ui, sans-serif; font-weight: 700; font-size: 24px; color: #FF9A3D;">T+2 min</span><strong style="font-size: 16px;">Suivi continu</strong><span style="font-size: 14px; line-height: 1.5; color: #C3CED8;">Le drone suit les suspects et guide la patrouille.</span></li>
-<li style="border-top: 3px solid #FF7A00; padding-top: 18px; display: flex; flex-direction: column; gap: 8px;"><span style="font-family: Montserrat, system-ui, sans-serif; font-weight: 700; font-size: 24px; color: #FF9A3D;">T+15 min</span><strong style="font-size: 16px;">Interpellation</strong><span style="font-size: 14px; line-height: 1.5; color: #C3CED8;">Police sur place, suspects localisés par le drone.</span></li>
+<li style="border-top: 3px solid #FF7A00; padding-top: 18px; display: flex; flex-direction: column; gap: 8px;"><span style="font-family: Montserrat, 'Montserrat Fallback', system-ui, sans-serif; font-weight: 700; font-size: 24px; color: #FF9A3D;">T+0 s</span><strong style="font-size: 16px;">Détection IA</strong><span style="font-size: 14px; line-height: 1.5; color: #C3CED8;">Véhicule à l'arrêt hors horaires : l'IA déclenche l'alerte et le décollage.</span></li>
+<li style="border-top: 3px solid #FF7A00; padding-top: 18px; display: flex; flex-direction: column; gap: 8px;"><span style="font-family: Montserrat, 'Montserrat Fallback', system-ui, sans-serif; font-weight: 700; font-size: 24px; color: #FF9A3D;">T+10 s</span><strong style="font-size: 16px;">Confirmation</strong><span style="font-size: 14px; line-height: 1.5; color: #C3CED8;">En thermique : deux individus coupent la clôture.</span></li>
+<li style="border-top: 3px solid #FF7A00; padding-top: 18px; display: flex; flex-direction: column; gap: 8px;"><span style="font-family: Montserrat, 'Montserrat Fallback', system-ui, sans-serif; font-weight: 700; font-size: 24px; color: #FF9A3D;">T+30 s</span><strong style="font-size: 16px;">Appel au 17</strong><span style="font-size: 14px; line-height: 1.5; color: #C3CED8;">Position GPS, photo du véhicule et de la plaque.</span></li>
+<li style="border-top: 3px solid #FF7A00; padding-top: 18px; display: flex; flex-direction: column; gap: 8px;"><span style="font-family: Montserrat, 'Montserrat Fallback', system-ui, sans-serif; font-weight: 700; font-size: 24px; color: #FF9A3D;">T+1 min</span><strong style="font-size: 16px;">Dissuasion</strong><span style="font-size: 14px; line-height: 1.5; color: #C3CED8;">Gyrophare, message vocal, éclairage du site.</span></li>
+<li style="border-top: 3px solid #FF7A00; padding-top: 18px; display: flex; flex-direction: column; gap: 8px;"><span style="font-family: Montserrat, 'Montserrat Fallback', system-ui, sans-serif; font-weight: 700; font-size: 24px; color: #FF9A3D;">T+2 min</span><strong style="font-size: 16px;">Suivi continu</strong><span style="font-size: 14px; line-height: 1.5; color: #C3CED8;">Le drone suit les suspects et guide la patrouille.</span></li>
+<li style="border-top: 3px solid #FF7A00; padding-top: 18px; display: flex; flex-direction: column; gap: 8px;"><span style="font-family: Montserrat, 'Montserrat Fallback', system-ui, sans-serif; font-weight: 700; font-size: 24px; color: #FF9A3D;">T+15 min</span><strong style="font-size: 16px;">Interpellation</strong><span style="font-size: 14px; line-height: 1.5; color: #C3CED8;">Police sur place, suspects localisés par le drone.</span></li>
 </ol>
 <div style="background: #11293A; border: 1px solid #1F3A4D; border-radius: 12px; padding: 28px 32px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px;">
-<p style="margin: 0; font-family: Montserrat, system-ui, sans-serif; font-weight: 600; font-size: 22px; line-height: 1.3; max-width: 640px;">Votre site est désert la nuit ? Voyons ensemble ce qu'une station couvrirait.</p>
+<p style="margin: 0; font-family: Montserrat, 'Montserrat Fallback', system-ui, sans-serif; font-weight: 600; font-size: 22px; line-height: 1.3; max-width: 640px;">Votre site est désert la nuit ? Voyons ensemble ce qu'une station couvrirait.</p>
 <a href="#devis" style="background: #FF7A00; color: #0B1F2A; text-decoration: none; font-weight: 600; font-size: 16px; padding: 16px 26px; border-radius: 6px; min-height: 52px; box-sizing: border-box; display: inline-flex; align-items: center;">Faire étudier mon site</a>
 </div>
 </div>
@@ -325,22 +325,22 @@ button,input,select,textarea,a{font-family:inherit}
 <div style="max-width: 1200px; margin: 0 auto; padding: 96px 24px; display: flex; flex-direction: column; gap: 48px;">
 <div style="display: flex; flex-direction: column; gap: 14px; max-width: 720px;">
 <p style="margin: 0; font-size: 13px; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; color: #B34D00;">Notre offre</p>
-<h2 style="margin: 0; font-family: Montserrat, system-ui, sans-serif; font-weight: 700; font-size: clamp(30px, 3.4vw, 44px); line-height: 1.1; letter-spacing: -0.01em;">Un service clé en main, toujours en location</h2>
+<h2 style="margin: 0; font-family: Montserrat, 'Montserrat Fallback', system-ui, sans-serif; font-weight: 700; font-size: clamp(30px, 3.4vw, 44px); line-height: 1.1; letter-spacing: -0.01em;">Un service clé en main, toujours en location</h2>
 <p style="margin: 0; font-size: 17px; line-height: 1.6; color: #3D4C59;">Le matériel reste la propriété de Vectora : aucun investissement de votre côté. Un seul contrat, un seul interlocuteur.</p>
 </div>
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 24px;">
 <div style="border: 2px solid #0B1F2A; border-radius: 12px; padding: 32px; display: flex; flex-direction: column; gap: 18px;">
 <span style="align-self: flex-start; background: #0B1F2A; color: #FFFFFF; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; padding: 6px 10px; border-radius: 4px;">Sites permanents</span>
-<h3 style="margin: 0; font-family: Montserrat, system-ui, sans-serif; font-size: 26px;">Abonnement mensuel tout compris</h3>
+<h3 style="margin: 0; font-family: Montserrat, 'Montserrat Fallback', system-ui, sans-serif; font-size: 26px;">Abonnement mensuel tout compris</h3>
 <p style="margin: 0; font-size: 15px; line-height: 1.55; color: #3D4C59;">Station, drone, exploitation, supervision et maintenance dans une mensualité unique.</p>
-<p style="margin: 0; font-family: Montserrat, system-ui, sans-serif; font-size: 20px; font-weight: 600;">Sur devis, après visite de votre site</p>
+<p style="margin: 0; font-family: Montserrat, 'Montserrat Fallback', system-ui, sans-serif; font-size: 20px; font-weight: 600;">Sur devis, après visite de votre site</p>
 <a href="#devis" style="margin-top: auto; background: #0B1F2A; color: #FFFFFF; text-decoration: none; font-weight: 600; font-size: 15px; padding: 14px 22px; border-radius: 6px; min-height: 48px; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center;">Demander un devis</a>
 </div>
 <div style="border: 1px solid #DDE3E8; border-radius: 12px; padding: 32px; display: flex; flex-direction: column; gap: 18px;">
 <span style="align-self: flex-start; background: #FFE9D6; color: #8A3B00; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; padding: 6px 10px; border-radius: 4px;">Besoin temporaire</span>
-<h3 style="margin: 0; font-family: Montserrat, system-ui, sans-serif; font-size: 26px;">Mission ponctuelle</h3>
+<h3 style="margin: 0; font-family: Montserrat, 'Montserrat Fallback', system-ui, sans-serif; font-size: 26px;">Mission ponctuelle</h3>
 <p style="margin: 0; font-size: 15px; line-height: 1.55; color: #3D4C59;">Une durée définie pour un chantier, un événement ou un site provisoire. Station sur véhicule possible.</p>
-<p style="margin: 0; font-family: Montserrat, system-ui, sans-serif; font-size: 20px; font-weight: 600;">Sur devis</p>
+<p style="margin: 0; font-family: Montserrat, 'Montserrat Fallback', system-ui, sans-serif; font-size: 20px; font-weight: 600;">Sur devis</p>
 <a href="#devis" style="margin-top: auto; border: 1px solid #0B1F2A; color: #0B1F2A; text-decoration: none; font-weight: 600; font-size: 15px; padding: 14px 22px; border-radius: 6px; min-height: 48px; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center;">Décrire mon besoin</a>
 </div>
 </div>
@@ -358,8 +358,8 @@ button,input,select,textarea,a{font-family:inherit}
 <div style="max-width: 1200px; margin: 0 auto; padding: 96px 24px; display: flex; flex-wrap: wrap; gap: 56px; align-items: center;">
 <div style="flex: 1 1 440px; min-width: 0; display: flex; flex-direction: column; gap: 22px;">
 <p style="margin: 0; font-size: 13px; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; color: #B34D00;">Matériel DJI Enterprise</p>
-<h2 style="margin: 0; font-family: Montserrat, system-ui, sans-serif; font-weight: 700; font-size: clamp(30px, 3.4vw, 44px); line-height: 1.1; letter-spacing: -0.01em;">La station DJI Dock 4</h2>
-<div style="background: #FFFFFF; border-radius: 10px; padding: 22px 24px; display: flex; flex-direction: column; gap: 6px;"><strong style="font-family: Montserrat, system-ui, sans-serif; font-size: 19px;">DJI Dock 4 + Matrice 5TD</strong><span style="font-size: 15px; line-height: 1.55; color: #3D4C59;">La haute disponibilité : batterie échangée en 25 s, jusqu'à 59 min de vol, thermique 1 280 × 1 024, 17 catégories d'objets détectées.</span></div>
+<h2 style="margin: 0; font-family: Montserrat, 'Montserrat Fallback', system-ui, sans-serif; font-weight: 700; font-size: clamp(30px, 3.4vw, 44px); line-height: 1.1; letter-spacing: -0.01em;">La station DJI Dock 4</h2>
+<div style="background: #FFFFFF; border-radius: 10px; padding: 22px 24px; display: flex; flex-direction: column; gap: 6px;"><strong style="font-family: Montserrat, 'Montserrat Fallback', system-ui, sans-serif; font-size: 19px;">DJI Dock 4 + Matrice 5TD</strong><span style="font-size: 15px; line-height: 1.55; color: #3D4C59;">La haute disponibilité : batterie échangée en 25 s, jusqu'à 59 min de vol, thermique 1 280 × 1 024, 17 catégories d'objets détectées.</span></div>
 </div>
 <div style="flex: 1 1 440px; min-width: 0;">
 <img src="/assets/dock4-matrice5td-783.webp" srcset="/assets/dock4-matrice5td-600.webp 600w, /assets/dock4-matrice5td-783.webp 783w" sizes="(max-width: 860px) 92vw, 600px" width="783" height="393" loading="lazy" decoding="async" alt="Station DJI Dock 4 et drone Matrice 5TD" style="width: 100%; height: auto; border-radius: 12px; display: block;">
@@ -372,7 +372,7 @@ button,input,select,textarea,a{font-family:inherit}
 <div style="max-width: 1200px; margin: 0 auto; padding: 88px 24px; display: flex; flex-wrap: wrap; gap: 56px; align-items: flex-start;">
 <div style="flex: 1 1 380px; min-width: 0; display: flex; flex-direction: column; gap: 18px;">
 <p style="margin: 0; font-size: 13px; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; color: #FF9A3D;">Cadre et garanties</p>
-<h2 style="margin: 0; font-family: Montserrat, system-ui, sans-serif; font-weight: 700; font-size: clamp(30px, 3.4vw, 44px); line-height: 1.1; letter-spacing: -0.01em;">Trois engagements sur chaque site</h2>
+<h2 style="margin: 0; font-family: Montserrat, 'Montserrat Fallback', system-ui, sans-serif; font-weight: 700; font-size: clamp(30px, 3.4vw, 44px); line-height: 1.1; letter-spacing: -0.01em;">Trois engagements sur chaque site</h2>
 <p style="margin: 0; font-size: 17px; line-height: 1.6; color: #C3CED8;">Vos sites sont surveillés par une société dédiée à la sécurité, dans un cadre réglementaire strict.</p>
 </div>
 <div style="flex: 1 1 520px; min-width: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px;">
@@ -388,15 +388,15 @@ button,input,select,textarea,a{font-family:inherit}
 <div style="max-width: 880px; margin: 0 auto; padding: 96px 24px; display: flex; flex-direction: column; gap: 32px;">
 <div style="display: flex; flex-direction: column; gap: 14px;">
 <p style="margin: 0; font-size: 13px; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; color: #B34D00;">Questions fréquentes</p>
-<h2 style="margin: 0; font-family: Montserrat, system-ui, sans-serif; font-weight: 700; font-size: clamp(30px, 3.4vw, 44px); line-height: 1.1; letter-spacing: -0.01em;">Ce qu'on nous demande le plus</h2>
+<h2 style="margin: 0; font-family: Montserrat, 'Montserrat Fallback', system-ui, sans-serif; font-weight: 700; font-size: clamp(30px, 3.4vw, 44px); line-height: 1.1; letter-spacing: -0.01em;">Ce qu'on nous demande le plus</h2>
 </div>
 <div style="display: flex; flex-direction: column;">
-<details open="" style="border-top: 1px solid #DDE3E8; padding: 22px 0;"><summary style="font-family: Montserrat, system-ui, sans-serif; font-weight: 600; font-size: 19px;">Faut-il un pilote sur place ?</summary><p style="margin: 12px 0 0; font-size: 15px; line-height: 1.6; color: #3D4C59;">Non. Le drone décolle seul depuis sa station, sur alarme ou en ronde programmée. Nos télépilotes le supervisent et peuvent en prendre les commandes à distance.</p></details>
-<details style="border-top: 1px solid #DDE3E8; padding: 22px 0;"><summary style="font-family: Montserrat, system-ui, sans-serif; font-weight: 600; font-size: 19px;">Qui surveille les images ?</summary><p style="margin: 12px 0 0; font-size: 15px; line-height: 1.6; color: #3D4C59;">D'abord l'IA, qui analyse les images en continu et ne fait remonter que les vraies alertes. Nos télépilotes supervisent le système et appliquent la procédure écrite pour votre site ; l'alerte part vers vous, votre télésurveillance et Vectora.</p></details>
-<details style="border-top: 1px solid #DDE3E8; padding: 22px 0;"><summary style="font-family: Montserrat, system-ui, sans-serif; font-weight: 600; font-size: 19px;">Est-ce autorisé de faire voler un drone sans pilote sur site ?</summary><p style="margin: 12px 0 0; font-size: 15px; line-height: 1.6; color: #3D4C59;">Oui, dans le cadre réglementaire applicable et après autorisation. Nous montons le dossier lors de l'audit de site.</p></details>
-<details style="border-top: 1px solid #DDE3E8; padding: 22px 0;"><summary style="font-family: Montserrat, system-ui, sans-serif; font-weight: 600; font-size: 19px;">Que deviennent les images ?</summary><p style="margin: 12px 0 0; font-size: 15px; line-height: 1.6; color: #3D4C59;">Conservation limitée, information des personnes, analyse d'impact RGPD et aucune reconnaissance faciale.</p></details>
-<details style="border-top: 1px solid #DDE3E8; padding: 22px 0;"><summary style="font-family: Montserrat, system-ui, sans-serif; font-weight: 600; font-size: 19px;">Ça fonctionne avec mes alarmes et caméras actuelles ?</summary><p style="margin: 12px 0 0; font-size: 15px; line-height: 1.6; color: #3D4C59;">Oui : le drone peut décoller sur déclenchement de vos alarmes existantes, et son flux vidéo peut être diffusé vers votre poste de sécurité.</p></details>
-<details style="border-top: 1px solid #DDE3E8; border-bottom: 1px solid #DDE3E8; padding: 22px 0;"><summary style="font-family: Montserrat, system-ui, sans-serif; font-weight: 600; font-size: 19px;">Où intervenez-vous ?</summary><p style="margin: 12px 0 0; font-size: 15px; line-height: 1.6; color: #3D4C59;">En France entière et en outre-mer.</p></details>
+<details open="" style="border-top: 1px solid #DDE3E8; padding: 22px 0;"><summary style="font-family: Montserrat, 'Montserrat Fallback', system-ui, sans-serif; font-weight: 600; font-size: 19px;">Faut-il un pilote sur place ?</summary><p style="margin: 12px 0 0; font-size: 15px; line-height: 1.6; color: #3D4C59;">Non. Le drone décolle seul depuis sa station, sur alarme ou en ronde programmée. Nos télépilotes le supervisent et peuvent en prendre les commandes à distance.</p></details>
+<details style="border-top: 1px solid #DDE3E8; padding: 22px 0;"><summary style="font-family: Montserrat, 'Montserrat Fallback', system-ui, sans-serif; font-weight: 600; font-size: 19px;">Qui surveille les images ?</summary><p style="margin: 12px 0 0; font-size: 15px; line-height: 1.6; color: #3D4C59;">D'abord l'IA, qui analyse les images en continu et ne fait remonter que les vraies alertes. Nos télépilotes supervisent le système et appliquent la procédure écrite pour votre site ; l'alerte part vers vous, votre télésurveillance et Vectora.</p></details>
+<details style="border-top: 1px solid #DDE3E8; padding: 22px 0;"><summary style="font-family: Montserrat, 'Montserrat Fallback', system-ui, sans-serif; font-weight: 600; font-size: 19px;">Est-ce autorisé de faire voler un drone sans pilote sur site ?</summary><p style="margin: 12px 0 0; font-size: 15px; line-height: 1.6; color: #3D4C59;">Oui, dans le cadre réglementaire applicable et après autorisation. Nous montons le dossier lors de l'audit de site.</p></details>
+<details style="border-top: 1px solid #DDE3E8; padding: 22px 0;"><summary style="font-family: Montserrat, 'Montserrat Fallback', system-ui, sans-serif; font-weight: 600; font-size: 19px;">Que deviennent les images ?</summary><p style="margin: 12px 0 0; font-size: 15px; line-height: 1.6; color: #3D4C59;">Conservation limitée, information des personnes, analyse d'impact RGPD et aucune reconnaissance faciale.</p></details>
+<details style="border-top: 1px solid #DDE3E8; padding: 22px 0;"><summary style="font-family: Montserrat, 'Montserrat Fallback', system-ui, sans-serif; font-weight: 600; font-size: 19px;">Ça fonctionne avec mes alarmes et caméras actuelles ?</summary><p style="margin: 12px 0 0; font-size: 15px; line-height: 1.6; color: #3D4C59;">Oui : le drone peut décoller sur déclenchement de vos alarmes existantes, et son flux vidéo peut être diffusé vers votre poste de sécurité.</p></details>
+<details style="border-top: 1px solid #DDE3E8; border-bottom: 1px solid #DDE3E8; padding: 22px 0;"><summary style="font-family: Montserrat, 'Montserrat Fallback', system-ui, sans-serif; font-weight: 600; font-size: 19px;">Où intervenez-vous ?</summary><p style="margin: 12px 0 0; font-size: 15px; line-height: 1.6; color: #3D4C59;">En France entière et en outre-mer.</p></details>
 </div>
 </div>
 </section>
@@ -406,7 +406,7 @@ button,input,select,textarea,a{font-family:inherit}
 <div style="max-width: 1200px; margin: 0 auto; padding: 96px 24px; display: flex; flex-wrap: wrap; gap: 56px; align-items: flex-start;">
 <div style="flex: 1 1 380px; min-width: 0; display: flex; flex-direction: column; gap: 22px;">
 <p style="margin: 0; font-size: 13px; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; color: #FF9A3D;">Étude de site</p>
-<h2 style="margin: 0; font-family: Montserrat, system-ui, sans-serif; font-weight: 700; font-size: clamp(32px, 3.6vw, 48px); line-height: 1.08; letter-spacing: -0.01em;">Parlons de la sécurité de votre site.</h2>
+<h2 style="margin: 0; font-family: Montserrat, 'Montserrat Fallback', system-ui, sans-serif; font-weight: 700; font-size: clamp(32px, 3.6vw, 48px); line-height: 1.08; letter-spacing: -0.01em;">Parlons de la sécurité de votre site.</h2>
 <p style="margin: 0; font-size: 17px; line-height: 1.6; color: #C3CED8;">Décrivez votre site en deux minutes. Nous revenons vers vous sous 48 h ouvrées avec une première analyse : faisabilité, emplacement de la station et formule adaptée.</p>
 <ul style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 12px; font-size: 15px; color: #D5DEE6;">
 <li style="display: flex; gap: 10px; align-items: center;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FF9A3D" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>Démonstration possible</li>
@@ -415,9 +415,9 @@ button,input,select,textarea,a{font-family:inherit}
 </ul>
 <div style="border-top: 1px solid #1F3A4D; padding-top: 22px; display: flex; flex-direction: column; gap: 6px; font-size: 15px;">
 <span style="color: #A9B6C2;">Vous préférez appeler ?</span>
-<a href="tel:+33669929398" style="color: #FFFFFF; font-family: Montserrat, system-ui, sans-serif; font-weight: 600; font-size: 22px; text-decoration: none;">06 69 92 93 98</a>
+<a href="tel:+33669929398" style="color: #FFFFFF; font-family: Montserrat, 'Montserrat Fallback', system-ui, sans-serif; font-weight: 600; font-size: 22px; text-decoration: none;">06 69 92 93 98</a>
 <a href="mailto:contact@vectora-drones.fr" style="color: #D5DEE6;">contact@vectora-drones.fr</a>
-<a href="https://calendar.app.google/EZvz2pCkBwyLktoD7" target="_blank" rel="noopener" style="margin-top: 12px; align-self: flex-start; display: inline-flex; gap: 8px; align-items: center; background: #FF9A3D; color: #0B1F2A; font-family: Montserrat, system-ui, sans-serif; font-weight: 700; font-size: 15px; text-decoration: none; padding: 12px 18px; border-radius: 8px;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Réserver un rendez-vous</a>
+<a href="https://calendar.app.google/EZvz2pCkBwyLktoD7" target="_blank" rel="noopener" style="margin-top: 12px; align-self: flex-start; display: inline-flex; gap: 8px; align-items: center; background: #FF9A3D; color: #0B1F2A; font-family: Montserrat, 'Montserrat Fallback', system-ui, sans-serif; font-weight: 700; font-size: 15px; text-decoration: none; padding: 12px 18px; border-radius: 8px;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Réserver un rendez-vous</a>
 </div>
 </div>
 <form name="surveillance-demande-d-etude-de-site" method="POST" action="/api/contact" aria-label="Demande d'étude de site" style="flex: 1 1 520px; min-width: 0; background: #FFFFFF; color: #0B1F2A; border-radius: 14px; padding: 36px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 20px;"><input type="hidden" name="form-name" value="surveillance-demande-d-etude-de-site"><p hidden><label>Ne pas remplir : <input name="bot-field"></label></p>
@@ -462,6 +462,7 @@ button,input,select,textarea,a{font-family:inherit}
 </section>
 
 
+</main>
 <footer style="background: #071620; color: #A9B6C2;">
 <div style="max-width: 1200px; margin: 0 auto; padding: 48px 24px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 32px; font-size: 14px;">
 <div style="display: flex; flex-direction: column; gap: 14px; max-width: 360px;">
