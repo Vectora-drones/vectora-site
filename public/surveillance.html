@@ -37,6 +37,7 @@ body p,body a,body li,body summary{font-family:inherit}
 @media (max-width:620px){.sect-grid{grid-template-columns:minmax(0,1fr) !important}}
 button,input,select,textarea,a{font-family:inherit}
 </style>
+<style>@media (pointer:coarse){header nav a,footer a,a[href^="mailto:"],a[href^="tel:"]{display:inline-flex;align-items:center;min-height:32px}input[type=checkbox],input[type=radio]{width:24px;height:24px}input[type=range]{height:32px}}</style>
 </head>
 <body>
 <div style="width: 100%; font-family: Montserrat, 'Montserrat Fallback', system-ui, sans-serif; color: #0B1F2A; background: #FFFFFF;">
@@ -115,7 +116,7 @@ button,input,select,textarea,a{font-family:inherit}
 <div data-demo-surveillance style="min-height: 680px; background: #071620; border-radius: 14px;"></div>
 </div>
 <script>
-(function(){var el=document.querySelector('[data-demo-surveillance]');if(!el)return;var go=function(){var s=document.createElement('script');s.type='module';s.src='/assets/js/demo-surveillance.js?v=7';document.head.appendChild(s)};if(!('IntersectionObserver' in window)){go();return}var io=new IntersectionObserver(function(e){if(e[0].isIntersecting){io.disconnect();go()}},{rootMargin:'600px'});io.observe(el)})();
+(function(){var el=document.querySelector('[data-demo-surveillance]');if(!el)return;var go=function(){var s=document.createElement('script');s.type='module';s.src='/assets/js/demo-surveillance.js?v=8';document.head.appendChild(s)};if(!('IntersectionObserver' in window)){go();return}var io=new IntersectionObserver(function(e){if(e[0].isIntersecting){io.disconnect();go()}},{rootMargin:'600px'});io.observe(el)})();
 </script>
 </section>
 

@@ -16,7 +16,7 @@ const CSS = `
 .dsv-tabs{display:flex;flex-wrap:wrap;gap:6px}
 .dsv button{font:inherit;cursor:pointer}
 .dsv-tab{background:transparent;color:#C3CED8;border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:8px 14px;font-size:13px;font-weight:600}
-.dsv-tab[aria-pressed=true]{background:#FF9A3D;border-color:#FF9A3D;color:#0B1F2A}
+.dsv-tab[aria-selected=true]{background:#FF9A3D;border-color:#FF9A3D;color:#0B1F2A}
 .dsv-actions{display:flex;gap:8px;align-items:center}
 .dsv-auto,.dsv-full{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:8px;padding:8px 12px;font-size:13px;font-weight:600;text-decoration:none;display:inline-flex;gap:6px;align-items:center}
 .dsv-dn{display:inline-flex;border:1px solid rgba(255,255,255,.3);border-radius:8px;overflow:hidden}
@@ -550,7 +550,7 @@ export function mount(root, opts = {}) {
   }
   function show() {
     const sc = SCENARIOS[si], st = sc.steps[step];
-    tabs.querySelectorAll('.dsv-tab').forEach((b, i) => b.setAttribute('aria-pressed', i === si ? 'true' : 'false'));
+    tabs.querySelectorAll('.dsv-tab').forEach((b, i) => b.setAttribute('aria-selected', i === si ? 'true' : 'false'));
     $('.dsv-count').textContent = `${sc.nom} · étape ${step + 1} / ${sc.steps.length}`;
     $('.dsv-title').textContent = st.t; $('.dsv-text').textContent = st.p;
     $('.dsv-dots').innerHTML = sc.steps.map((_, i) => `<i class="${i <= step ? 'on' : ''}"></i>`).join('');
