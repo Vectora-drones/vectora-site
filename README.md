@@ -19,3 +19,17 @@ Modifier les fichiers de `public/` sur la branche `main` : le serveur récupère
 ## Hébergement
 
 Scaleway (France), Instance + Caddy. Aucun cookie de suivi. Les demandes reçues restent aussi sur le serveur (`/var/lib/vectora/leads.jsonl`), en attendant le CRM.
+
+## Performance et référencement (audit du 06/12/2026)
+
+Mesures Lighthouse mobile (4G simulée) après optimisation : LCP 1,4 à 1,7 s sur les 5 pages, SEO et accessibilité 100/100, saisie dans les formulaires sans blocage (INP < 50 ms).
+
+- **Police** : Montserrat (variable, latin) hébergée dans `public/assets/fonts/` (licence OFL), préchargée, `font-display: swap`. Aucun appel à Google Fonts.
+- **Images** : chaque photo existe en WebP en 600 px et en grande taille (`nom-600.webp`, `nom-1200.webp`, ou la largeur d'origine si plus petite). Les balises `<img>` portent `srcset`, `sizes`, `width`/`height`, et `loading="lazy"` sauf l'image principale du haut de page (`fetchpriority="high"`). Les JPG d'origine restent pour les aperçus de partage (`og/`) et les données structurées.
+  Ajouter une photo : la convertir en WebP (qualité ~72) aux deux tailles, puis reprendre le même modèle de balise.
+- **Vidéos d'en-tête** : l'image d'attente (`*-poster.webp`) est préchargée et sert d'élément principal ; la vidéo (`data-video`, version légère `data-petit` sur téléphone) ne se charge qu'après l'affichage de la page, jamais en mode économie de données ni avec « réduire les animations ».
+- **« Je ne suis pas un robot »** : le calcul SHA-256 tourne dans un Web Worker (`assets/js/verif-calcul.js`), la page reste fluide pendant la saisie.
+- **Titres** : un seul H1 par page, qui porte les mots-clés (la petite ligne au-dessus du slogan) ; le slogan est un paragraphe, même rendu à l'écran.
+- **Serveur (Caddyfile)** : `/page.html` et `/index.html` redirigés (301) vers l'adresse propre ; page `404.html` dédiée (noindex) ; cache des fichiers `/assets/` 30 jours (changer le nom ou ajouter `?v=` quand un fichier est remplacé).
+- **Moteurs IA (GEO)** : `llms.txt`, robots ouverts, FAQ et données structurées (Organization/LocalBusiness, Service, FAQPage, BreadcrumbList, VideoObject) sur chaque page métier.
+

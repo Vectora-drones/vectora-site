@@ -24,9 +24,23 @@
     for (var i = 0; i < b.length; i++) s += (b[i] < 16 ? '0' : '') + b[i].toString(16);
     return s;
   }
-  // cherche n dans [0, max] tel que sha256(sel + n) = défi, par paquets parallèles
+  // cherche n dans [0, max] tel que sha256(sel + n) = défi
+  // dans un Web Worker (hors de la page, pour que la saisie reste fluide) ; sinon par petits paquets qui rendent la main
   function resoudre(d) {
-    var enc = new TextEncoder(), lot = 400;
+    if (window.Worker) {
+      return new Promise(function (ok, ko) {
+        var w;
+        try { w = new Worker('/assets/js/verif-calcul.js?v=1'); } catch (e) { ok(resoudreIci(d)); return; }
+        w.onmessage = function (e) { w.terminate(); if (e.data && typeof e.data.n === 'number') ok(e.data.n); else ko(new Error('calcul')); };
+        w.onerror = function () { w.terminate(); ok(resoudreIci(d)); };
+        w.postMessage({ salt: d.salt, challenge: d.challenge, maxnumber: d.maxnumber });
+      });
+    }
+    return resoudreIci(d);
+  }
+  function resoudreIci(d) {
+    var enc = new TextEncoder(), lot = 50;
+    function pause() { return new Promise(function (r) { setTimeout(r, 0); }); }
     function paquet(debut) {
       if (debut > d.maxnumber) return Promise.reject(new Error('introuvable'));
       var essais = [];
@@ -37,7 +51,7 @@
       }
       return Promise.all(essais).then(function (r) {
         for (var i = 0; i < r.length; i++) if (r[i] >= 0) return r[i];
-        return paquet(debut + lot);
+        return pause().then(function () { return paquet(debut + lot); });
       });
     }
     return paquet(0);

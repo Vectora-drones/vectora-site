@@ -17,7 +17,13 @@ vectora-drones.fr {
 		-Server
 	}
 	@static path /assets/*
-	header @static Cache-Control "public, max-age=604800"
+	header @static Cache-Control "public, max-age=2592000"
+
+	# une seule adresse par page : /surveillance.html et /index.html renvoient vers l'adresse propre
+	redir /index.html / permanent
+	redir /index / permanent
+	@html path_regexp html ^(/[a-z0-9-]+)\.html$
+	redir @html {re.html.1} permanent
 
 	handle /api/* {
 		reverse_proxy 127.0.0.1:8080
@@ -29,7 +35,7 @@ vectora-drones.fr {
 	}
 	handle_errors {
 		root * /srv/vectora/public
-		rewrite * /index.html
+		rewrite * /404.html
 		file_server
 	}
 }
