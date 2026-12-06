@@ -34,3 +34,5 @@ Mesures Lighthouse mobile (4G simulée) après optimisation : LCP 1,4 à 1,7 s s
 - **Serveur (Caddyfile)** : `/page.html` et `/index.html` redirigés (301) vers l'adresse propre ; page `404.html` dédiée (noindex) ; cache des fichiers `/assets/` 30 jours (changer le nom ou ajouter `?v=` quand un fichier est remplacé).
 - **Moteurs IA (GEO)** : `llms.txt`, robots ouverts, FAQ et données structurées (Organization/LocalBusiness, Service, FAQPage, BreadcrumbList, VideoObject) sur chaque page métier.
 
+
+> Attention : `deploy/seo.py` n'a pas été mis à jour avec les corrections de l'audit du 06/12 (descriptions raccourcies, balise de vérification Bing `msvalidate.01`). Ne pas le relancer tel quel : modifier les balises directement dans les pages, ou mettre le script à jour d'abord.

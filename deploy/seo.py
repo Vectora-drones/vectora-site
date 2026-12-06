@@ -37,7 +37,7 @@ PAGES = {
         title='Surveillance de sites par drone autonome | Vectora',
         desc="Surveillance de sites industriels, solaires, logistiques et de chantiers par drone autonome DJI Dock : rondes programmées, levée de doute, alertes. Étude de site sur demande.",
         service=('Surveillance de sites par drone autonome', 'Surveillance de site par drone',
-                 "Station DJI Dock installée sur le site : le drone décolle seul sur alarme ou en ronde programmée, de jour comme de nuit, et confirme l'incident en quelques minutes.")),
+                 "Station DJI Dock installée sur le site : le drone fait seul ses rondes programmées, de jour comme de nuit, et alerte dès qu'il repère une anomalie.")),
     'lift.html': dict(path='/lift', og='lift',
         title='Levage par drone : toitures, montagne, sites isolés | Vectora Lift',
         desc="Levage et pose de charges par drone là où grue, nacelle ou hélicoptère coûtent cher ou ne passent pas : toitures, montagne, sites isolés. Simulateur de coût en ligne.",
