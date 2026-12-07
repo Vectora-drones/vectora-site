@@ -18,7 +18,7 @@ Modifier les fichiers de `public/` sur la branche `main` : le serveur récupère
 
 ## Hébergement
 
-Scaleway (France), Instance + Caddy. Aucun cookie de suivi. Les demandes reçues restent aussi sur le serveur (`/var/lib/vectora/leads.jsonl`), en attendant le CRM.
+Scaleway (Amsterdam, Pays-Bas), Instance + Caddy. Google Analytics 4 chargé seulement après accord du visiteur (`public/assets/js/mesure.js` : identifiant `GA_ID`, bandeau Refuser / Accepter, choix gardé 6 mois, lien « Gestion des cookies » en pied de page) ; tant que `GA_ID` est vide, aucun bandeau ni cookie. Les demandes reçues restent aussi sur le serveur (`/var/lib/vectora/leads.jsonl`), en attendant le CRM.
 
 ## Performance et référencement (audit du 06/12/2026)
 
