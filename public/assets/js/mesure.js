@@ -4,7 +4,7 @@
    - Cookies Google limités à 13 mois. Événements suivis : envoi de formulaire, clic téléphone, e-mail, prise de rendez-vous. */
 (function () {
   'use strict';
-  var GA_ID = '';                       // identifiant de mesure GA4, ex. 'G-ABC123XYZ9'
+  var GA_ID = 'G-ZXZBV948M8';                       // identifiant de mesure GA4, ex. 'G-ABC123XYZ9'
   var CLE = 'vx-consentement';
   var DUREE = 182 * 864e5;              // 6 mois
   if (!/^G-[A-Z0-9]{4,}$/.test(GA_ID)) return;
