@@ -18,6 +18,9 @@ vectora-drones.fr {
 	}
 	@static path /assets/*
 	header @static Cache-Control "public, max-age=2592000"
+	# pages HTML : le navigateur revérifie à chaque visite (sinon une mise à jour peut rester invisible)
+	@pages not path /assets/* /api/*
+	header @pages Cache-Control "no-cache"
 
 	# une seule adresse par page : /surveillance.html et /index.html renvoient vers l'adresse propre
 	redir /index.html / permanent

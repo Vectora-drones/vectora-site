@@ -29,13 +29,15 @@
   }
   function evt(nom, params) { if (window.vxGA && window.gtag) window.gtag('event', nom, params || {}); }
 
-  var css = '.vx-cookies{position:fixed;left:16px;right:16px;bottom:16px;z-index:70;max-width:560px;margin:0 auto;background:#0B1F2A;color:#FFFFFF;'
-    + 'border:1px solid #2A4558;border-radius:12px;padding:18px 20px;box-shadow:0 18px 40px rgba(0,0,0,.35);font-family:Montserrat,\'Montserrat Fallback\',system-ui,sans-serif}'
-    + '.vx-cookies p{margin:0 0 14px;font-size:15px;line-height:1.55;color:#D5DEE6}.vx-cookies p a{color:#FF9A3D!important;background:none!important;padding:0!important;min-height:0!important;display:inline!important;border:0!important;font-weight:600;text-decoration:underline}'
-    + '.vx-cookies-boutons{display:flex;flex-wrap:wrap;gap:10px}'
-    + '.vx-cookies button{flex:1 1 140px;min-height:48px;border-radius:6px;font:inherit;font-size:15px;font-weight:700;cursor:pointer;border:1px solid #FF7A00;background:#FF7A00;color:#0B1F2A}'
-    + '.vx-cookies button:focus-visible{outline:3px solid #FF9A3D;outline-offset:2px}'
-    + '@media (max-width:760px){.vx-cookies{bottom:88px}}';
+  var css = '.vx-cookies{position:fixed;left:16px;bottom:16px;z-index:70;max-width:380px;box-sizing:border-box;background:#0B1F2A;color:#D5DEE6;'
+    + 'border:1px solid #2A4558;border-radius:10px;padding:12px 14px;box-shadow:0 10px 28px rgba(0,0,0,.3);font-family:Montserrat,\'Montserrat Fallback\',system-ui,sans-serif}'
+    + '.vx-cookies p{margin:0 0 10px;font-size:13px;line-height:1.5;color:#D5DEE6}'
+    + '.vx-cookies p a{color:#FFFFFF!important;background:none!important;padding:0!important;min-height:0!important;display:inline!important;border:0!important;font-weight:600;text-decoration:underline}'
+    + '.vx-cookies-boutons{display:flex;gap:8px}'
+    + '.vx-cookies button{flex:1 1 0;min-height:36px;border-radius:6px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;border:1px solid #5B7385;background:transparent;color:#FFFFFF}'
+    + '.vx-cookies button:hover{background:rgba(255,255,255,.08)}'
+    + '.vx-cookies button:focus-visible{outline:2px solid #FFFFFF;outline-offset:2px}'
+    + '@media (max-width:760px){.vx-cookies{left:12px;right:12px;max-width:none;bottom:88px}}';
 
   function bandeau() {
     if (document.querySelector('.vx-cookies')) return;
@@ -46,8 +48,7 @@
     d.className = 'vx-cookies';
     d.setAttribute('role', 'region');
     d.setAttribute('aria-label', 'Cookies de mesure d’audience');
-    d.innerHTML = '<p>Nous aimerions mesurer la fréquentation du site avec Google Analytics pour l’améliorer. '
-      + 'Ces cookies ne sont déposés qu’avec votre accord. <a href="/confidentialite#cookies">En savoir plus</a></p>'
+    d.innerHTML = '<p>Mesure d’audience (Google Analytics) seulement avec votre accord. <a href="/confidentialite#cookies">En savoir plus</a></p>'
       + '<div class="vx-cookies-boutons"><button type="button" data-choix="non">Refuser</button>'
       + '<button type="button" data-choix="oui">Accepter</button></div>';
     d.addEventListener('click', function (e) {
