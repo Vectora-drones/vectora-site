@@ -90,6 +90,15 @@ class Analyse(HTMLParser):
         if self._ld: self._buf += d
 
 
+def objets_ld(x):
+    """Tous les objets d'un bloc JSON-LD (y compris dans @graph et les objets imbriqués)."""
+    if isinstance(x, dict):
+        yield x
+        for v in x.values(): yield from objets_ld(v)
+    elif isinstance(x, list):
+        for v in x: yield from objets_ld(v)
+
+
 def statut(url):
     try:
         return urllib.request.urlopen(urllib.request.Request(url, method='GET'), timeout=10).status
@@ -122,8 +131,21 @@ def main():
             chemin = '/' if nom == 'index.html' else '/' + nom[:-5]
             if f'vectora-drones.fr{chemin}<' not in sitemap and f'vectora-drones.fr{chemin}</loc>' not in sitemap: e('absente du sitemap')
         for bloc in a.jsonld:
-            try: json.loads(bloc)
-            except ValueError: e('données structurées JSON invalides')
+            try: ld = json.loads(bloc)
+            except ValueError: e('données structurées JSON invalides'); continue
+            for obj in objets_ld(ld):
+                t = obj.get('@type')
+                if t == 'VideoObject':   # exigences Google (Search Console) pour les vidéos
+                    for champ in ('name', 'description', 'thumbnailUrl', 'uploadDate'):
+                        if not obj.get(champ): e(f'vidéo (données structurées) sans « {champ} »')
+                    if obj.get('uploadDate') and not re.match(r'^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?([+-]\d{2}:\d{2}|Z)$', obj['uploadDate']):
+                        e(f'vidéo : « uploadDate » doit avoir l’heure et le fuseau (ex. 2026-12-04T12:00:00+01:00), trouvé {obj["uploadDate"]}')
+                for k, val in obj.items():   # adresses du site citées dans les données structurées : elles doivent exister
+                    for u in (val if isinstance(val, list) else [val]):
+                        if isinstance(u, str) and u.startswith('https://vectora-drones.fr/') and k not in ('@id',):
+                            chemin = '/' + u.split('vectora-drones.fr/', 1)[1].split('#')[0]
+                            if chemin not in vus: vus[chemin] = statut(B + chemin)
+                            if vus[chemin] != 200: e(f'données structurées : adresse introuvable ({vus[chemin]}) : {u}')
         texte = re.sub(r'<script.*?</script>|<style.*?</style>', '', html, flags=re.S)
         if re.search(r'\[à [a-zé]|TODO|lorem ipsum|\[YOUR|\[VOTRE', texte, re.I): e('texte provisoire oublié')
         for i, img in enumerate(a.imgs):

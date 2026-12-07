@@ -44,7 +44,7 @@ PAGES = {
         service=('Levage par drone', 'Levage et transport de charges par drone',
                  "Levage et pose de charges par drone lourd (octocoptère électrique, élingue d'environ 20 m) sur toitures, en montagne et sur les sites difficiles d'accès."),
         video=dict(name="Levage d'un poteau par drone", description="Le drone de levage décolle, soulève un poteau, le transporte puis le repose au sol. Séquence accélérée.",
-                   thumbnailUrl=SITE + '/assets/lift-dakota-vol-poster.jpg', contentUrl=SITE + '/assets/lift-dakota-vol.mp4', duration='PT31S', uploadDate='2026-12-04')),
+                   thumbnailUrl=SITE + '/assets/lift-dakota-vol-poster.jpg', contentUrl=SITE + '/assets/lift-dakota-vol.mp4', duration='PT31S', uploadDate='2026-12-04T12:00:00+01:00')),
     'events.html': dict(path='/events', og='events',
         title='Spectacles de drones lumineux | Vectora Events',
         desc="Spectacles de drones lumineux pour communes, entreprises et événements : logos et messages dans le ciel, sans fumée ni risque d'incendie. France et outre-mer.",
