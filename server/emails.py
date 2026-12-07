@@ -162,7 +162,7 @@ def visiteur_simulateur(resume, resultats, ordre, scen_lignes):
              + bouton('Demander une étude de mon chantier', f'{SITE}/lift#demande')
              + '<p style="margin:24px 0 10px">Vous préférez en parler de vive voix ? Choisissez un créneau dans notre agenda :</p>'
              + bouton('Réserver un rendez-vous', RDV)
-             + '<p style="margin:20px 0 0">Vous pouvez aussi répondre directement à cet e-mail : nous revenons vers vous sous 48 h ouvrées.</p>'
+             + '<p style="margin:20px 0 0">Vous pouvez aussi répondre directement à cet e-mail : nous revenons vers vous sous 24 h ouvrées.</p>'
              + '<p style="margin:16px 0 0">Bien cordialement,</p>')
     texte = ('Bonjour,\n\nMerci d’avoir utilisé le simulateur Vectora Lift.\n\n' + resume + '\n\n'
              + '\n'.join(f"- {resultats[k]['nom']} : " + (('référence' if k == 'dakota' else f"× {resultats[k]['indice'] / 100:.1f}".replace('.', ',')) + f" — {resultats[k]['duree']}" if resultats[k].get('possible') else 'non adapté') for k in ordre)
@@ -184,17 +184,17 @@ def visiteur_accuse(form, fields):
     a_message = any(fields.get(k, [''])[0].strip() for k in TEXTE_LIBRE)
     corps = (titre_h1('Nous avons bien reçu votre demande')
              + f'<p style="margin:0 0 16px">{e(prenom_salutation(nom))}</p>'
-             + f'<p style="margin:0 0 16px">Merci pour {e(objet_demande)}. Un membre de l’équipe Vectora l’étudie et vous répond <strong>sous 48 h ouvrées</strong>.</p>'
+             + f'<p style="margin:0 0 16px">Merci pour {e(objet_demande)}. Un membre de l’équipe Vectora l’étudie et vous répond <strong>sous 24 h ouvrées</strong>.</p>'
              + (f'<p style="margin:16px 0 6px;font-size:13px;font-weight:700">Récapitulatif</p>{tableau(lignes)}' if lignes else '')
              + ('<p style="margin:12px 0 0;font-size:13px;color:' + GRIS + '">Votre message nous est bien parvenu.</p>' if a_message else '')
              + '<p style="margin:20px 0 10px">Pour gagner du temps, réservez dès maintenant un créneau pour en parler :</p>'
              + bouton('Réserver un rendez-vous', RDV)
              + '<p style="margin:20px 0 0">Une précision à ajouter ? Répondez simplement à cet e-mail.</p>'
              + '<p style="margin:16px 0 0">Bien cordialement,</p>')
-    texte = (prenom_salutation(nom) + f'\n\nMerci pour {objet_demande}. Un membre de l’équipe Vectora l’étudie et vous répond sous 48 h ouvrées.\n\n'
+    texte = (prenom_salutation(nom) + f'\n\nMerci pour {objet_demande}. Un membre de l’équipe Vectora l’étudie et vous répond sous 24 h ouvrées.\n\n'
              + '\n'.join(f'{k} : {v}' for k, v in lignes)
              + f'\n\nRéserver un rendez-vous : {RDV}\n\nUne précision à ajouter ? Répondez simplement à cet e-mail.\n\nBien cordialement,' + signature_texte())
-    return 'Nous avons bien reçu votre demande — Vectora', page('Nous avons bien reçu votre demande', corps, apercu='Réponse sous 48 h ouvrées.'), texte
+    return 'Nous avons bien reçu votre demande — Vectora', page('Nous avons bien reçu votre demande', corps, apercu='Réponse sous 24 h ouvrées.'), texte
 
 
 # ---------- e-mails internes (contact@) ----------
