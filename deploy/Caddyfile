@@ -27,6 +27,8 @@ vectora-drones.fr {
 	redir /index / permanent
 	@html path_regexp html ^(/[a-z0-9-]+)\.html$
 	redir @html {re.html.1} permanent
+	# ancienne page Services, scindée le 07/12/2026
+	redir /services /nettoyage-par-drone permanent
 
 	handle /api/* {
 		reverse_proxy 127.0.0.1:8080
