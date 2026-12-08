@@ -70,6 +70,10 @@ PAGES = {
         desc="Transport de matériel en montagne par drone de levage : groupes électrogènes, outillage, pièces, sans porteurs ni hélicoptère. Jusqu'à 140 kg selon essais.",
         service=('Transport de matériel en montagne par drone', 'Transport de matériel par drone',
                  "Acheminement de matériel et d'équipements par drone de levage lourd en montagne et sur les sites sans accès routier.")),
+    'drone-helicoptere-grue-nacelle.html': dict(path='/drone-helicoptere-grue-nacelle', og='lift', parent=('Levage par drone', '/lift'),
+        title='Drone, hélicoptère, grue ou nacelle : que choisir ? | Vectora',
+        desc="Levage en site difficile : comparez drone, hélicoptère, grue et nacelle selon le poids, la distance, l'accès et les démarches. Guide sans jargon.",
+        article=('Drone, hélicoptère, grue ou nacelle : que choisir pour un levage ?', '2026-12-08')),
     'zones-intervention.html': dict(path='/zones-intervention', og='groupe',
         title="Zones d'intervention : France entière et outre-mer | Vectora",
         desc="Vectora, opérateur de drones basé à Montélimar (Drôme), intervient en France entière et en outre-mer : surveillance, levage, spectacles, nettoyage et épandage."),
@@ -80,7 +84,7 @@ PAGES = {
     'espace-client.html': dict(path='/espace-client', title='Espace client — Vectora', desc='Espace client Vectora.', noindex=True),
     'surveillance-demo.html': dict(path='/surveillance-demo', og='surveillance', title='Démo — Vectora Surveillance', desc="Démonstration 3D interactive d'une intervention de surveillance par drone autonome.", noindex=True),
 }
-SITEMAP = ['index.html', 'surveillance.html', 'lift.html', 'levage-poteaux-par-drone.html', 'transport-materiel-montagne-drone.html', 'events.html',
+SITEMAP = ['index.html', 'surveillance.html', 'lift.html', 'levage-poteaux-par-drone.html', 'transport-materiel-montagne-drone.html', 'drone-helicoptere-grue-nacelle.html', 'events.html',
            'nettoyage-par-drone.html', 'epandage-par-drone.html', 'zones-intervention.html', 'mentions-legales.html', 'confidentialite.html']
 
 
@@ -118,6 +122,10 @@ def bloc(nom, p, source):
             n, t, d = p['service']
             graph.append({'@type': 'Service', '@id': url + '#service', 'name': n, 'serviceType': t, 'description': d,
                           'provider': {'@id': ORG_ID}, 'areaServed': ORG['areaServed'], 'url': url})
+        if 'article' in p:
+            graph.append({'@type': 'Article', '@id': url + '#article', 'headline': p['article'][0], 'description': p['desc'], 'inLanguage': 'fr-FR',
+                          'datePublished': p['article'][1], 'dateModified': TODAY, 'author': {'@id': ORG_ID}, 'publisher': {'@id': ORG_ID},
+                          'mainEntityOfPage': {'@id': url + '#page'}, 'image': og_img})
         if 'video' in p:
             graph.append({'@type': 'VideoObject', **p['video']})
         q = faq(source)
