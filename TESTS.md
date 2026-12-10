@@ -9,6 +9,7 @@ référencement (SEO / GEO) et rapidité soignés.
 ```bash
 python3 outils/verifier_site.py                    # ~10 min avec Lighthouse ; code 0 = tout est vert
 python3 outils/verifier_site.py --sans-lighthouse  # ~3 min, pour les petites retouches
+python3 outils/verifier_chat.py                    # ~1 min : assistant du site (chat.js), réponses du CRM simulées
 ```
 
 Ce qui est vérifié sur les 12 pages :

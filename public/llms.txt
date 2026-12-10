@@ -20,5 +20,6 @@ Les prix ne sont pas publiés : chaque demande fait l'objet d'une étude avant d
 ## Pages utiles
 
 - [Accueil](https://vectora-drones.fr/)
+- [Questions fréquentes](https://vectora-drones.fr/faq) : réponses aux questions fréquentes, validées par Vectora (aussi en anglais : https://vectora-drones.fr/en/faq quand des réponses sont traduites)
 - [Mentions légales](https://vectora-drones.fr/mentions-legales)
 - [Confidentialité](https://vectora-drones.fr/confidentialite)

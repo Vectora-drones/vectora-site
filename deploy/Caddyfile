@@ -30,6 +30,11 @@ vectora-drones.fr {
 	# ancienne page Services, scindée le 07/12/2026
 	redir /services /nettoyage-par-drone permanent
 
+	# chatbot du site et page FAQ : servis par le CRM (ces adresses-là seulement)
+	@chat path /api/chat /api/chat/etat /api/chat/contact /faq /en/faq
+	handle @chat {
+		reverse_proxy 127.0.0.1:8090
+	}
 	handle /api/* {
 		reverse_proxy 127.0.0.1:8080
 	}
